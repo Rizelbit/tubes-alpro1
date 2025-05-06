@@ -11,21 +11,33 @@ void init_denah(Denah *denah, const char *config_path) {
         return;
     }
 
-    // Baca ukuran denah
-    fscanf(file, "%d %d", &denah->baris, &denah->kolom);
+    char line[256];
 
-    // Validasi ukuran
-    if (denah->baris > MAX_BARIS || denah->kolom > MAX_KOLOM) {
+    // Baca baris pertama: baris dan kolom
+    if (!fgets(line, sizeof(line), file)) return;
+    line[strcspn(line, "\r\n")] = '\0';
+    int b = 0, k = 0, idx = 0;
+    while (line[idx] && line[idx] == ' ') idx++;
+    while (line[idx] >= '0' && line[idx] <= '9') b = b * 10 + (line[idx++] - '0');
+    while (line[idx] && (line[idx] < '0' || line[idx] > '9')) idx++;
+    while (line[idx] >= '0' && line[idx] <= '9') k = k * 10 + (line[idx++] - '0');
+
+    denah->baris = b;
+    denah->kolom = k;
+
+    if (b > MAX_BARIS || k > MAX_KOLOM) {
         printf("Ukuran denah melebihi kapasitas maksimum!\n");
         fclose(file);
         return;
     }
 
-    // Baca kapasitas default
-    int kapasitas;
-    fscanf(file, "%d", &kapasitas);
+    // Baca baris kedua: kapasitas
+    if (!fgets(line, sizeof(line), file)) return;
+    int kapasitas = 0, i = 0;
+    while (line[i] && line[i] == ' ') i++;
+    while (line[i] >= '0' && line[i] <= '9') kapasitas = kapasitas * 10 + (line[i++] - '0');
 
-    // Inisialisasi matrix statis
+    // Baca setiap ruangan
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
@@ -34,8 +46,12 @@ void init_denah(Denah *denah, const char *config_path) {
             r->jumlah_pasien = 0;
             r->is_terisi = false;
 
-            int id_dokter;
-            fscanf(file, "%d", &id_dokter);
+            // Baca id dokter
+            if (!fgets(line, sizeof(line), file)) break;
+            int id_dokter = 0;
+            int d = 0;
+            while (line[d] && line[d] == ' ') d++;
+            while (line[d] >= '0' && line[d] <= '9') id_dokter = id_dokter * 10 + (line[d++] - '0');
 
             if (id_dokter != 0) {
                 r->dokter.id = id_dokter;
@@ -43,17 +59,23 @@ void init_denah(Denah *denah, const char *config_path) {
                 r->is_terisi = true;
             }
 
-            // Baca baris berikutnya untuk pasien
-            char line[256];
+            // Baca daftar pasien (jika ada)
             if (fgets(line, sizeof(line), file)) {
-                // Hilangkan newline di akhir, jika ada
                 line[strcspn(line, "\r\n")] = '\0';
 
                 char *token = strtok(line, " ");
                 while (token && r->jumlah_pasien < kapasitas) {
-                    char *endptr;
-                    int pasien_id = strtol(token, &endptr, 10);
-                    if (*endptr != '\0' || pasien_id <= 0) break;
+                    int pasien_id = 0;
+                    int valid = 1;
+                    for (int ti = 0; token[ti]; ti++) {
+                        if (token[ti] < '0' || token[ti] > '9') {
+                            valid = 0;
+                            break;
+                        }
+                        pasien_id = pasien_id * 10 + (token[ti] - '0');
+                    }
+
+                    if (!valid || pasien_id <= 0) break;
 
                     r->pasien[r->jumlah_pasien].id = pasien_id;
                     sprintf(r->pasien[r->jumlah_pasien].nama, "Pasien %d", pasien_id);
@@ -65,6 +87,7 @@ void init_denah(Denah *denah, const char *config_path) {
             }
         }
     }
+
     fclose(file);
 }
 
