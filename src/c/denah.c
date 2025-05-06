@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#define MAX_PASIEN 10  // Maksimal pasien per ruangan
+#define MAX_PASIEN 10
 
 void init_denah(Denah *denah, const char *config_path) {
     FILE *file = fopen(config_path, "r");
@@ -13,11 +13,8 @@ void init_denah(Denah *denah, const char *config_path) {
 
     char line[256];
 
-    // Baca baris pertama: baris dan kolom
     if (!fgets(line, sizeof(line), file)) return;
-    line[strcspn(line, "\r\n")] = '\0';
     int b = 0, k = 0, idx = 0;
-    while (line[idx] && line[idx] == ' ') idx++;
     while (line[idx] >= '0' && line[idx] <= '9') b = b * 10 + (line[idx++] - '0');
     while (line[idx] && (line[idx] < '0' || line[idx] > '9')) idx++;
     while (line[idx] >= '0' && line[idx] <= '9') k = k * 10 + (line[idx++] - '0');
@@ -31,57 +28,49 @@ void init_denah(Denah *denah, const char *config_path) {
         return;
     }
 
-    // Baca baris kedua: kapasitas
     if (!fgets(line, sizeof(line), file)) return;
-    int kapasitas = 0, i = 0;
-    while (line[i] && line[i] == ' ') i++;
-    while (line[i] >= '0' && line[i] <= '9') kapasitas = kapasitas * 10 + (line[i++] - '0');
+    int kapasitas = atoi(line);
 
-    // Baca setiap ruangan
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
             sprintf(r->id, "%c%d", 'A' + i, j + 1);
             r->kapasitas = kapasitas;
             r->jumlah_pasien = 0;
+            r->jumlah_antrian = 0;
             r->is_terisi = false;
 
-            // Baca id dokter
             if (!fgets(line, sizeof(line), file)) break;
-            int id_dokter = 0;
-            int d = 0;
-            while (line[d] && line[d] == ' ') d++;
-            while (line[d] >= '0' && line[d] <= '9') id_dokter = id_dokter * 10 + (line[d++] - '0');
-
+            int id_dokter = atoi(line);
             if (id_dokter != 0) {
                 r->dokter.id = id_dokter;
                 sprintf(r->dokter.nama, "Dr. %d", id_dokter);
                 r->is_terisi = true;
             }
 
-            // Baca daftar pasien (jika ada)
             if (fgets(line, sizeof(line), file)) {
-                line[strcspn(line, "\r\n")] = '\0';
-
                 char *token = strtok(line, " ");
                 while (token && r->jumlah_pasien < kapasitas) {
-                    int pasien_id = 0;
-                    int valid = 1;
-                    for (int ti = 0; token[ti]; ti++) {
-                        if (token[ti] < '0' || token[ti] > '9') {
-                            valid = 0;
-                            break;
-                        }
-                        pasien_id = pasien_id * 10 + (token[ti] - '0');
+                    int id = atoi(token);
+                    if (id > 0) {
+                        Pasien *p = &r->pasien[r->jumlah_pasien++];
+                        p->id = id;
+                        sprintf(p->nama, "Pasien %d", id);
+                        r->is_terisi = true;
                     }
+                    token = strtok(NULL, " ");
+                }
+            }
 
-                    if (!valid || pasien_id <= 0) break;
-
-                    r->pasien[r->jumlah_pasien].id = pasien_id;
-                    sprintf(r->pasien[r->jumlah_pasien].nama, "Pasien %d", pasien_id);
-                    r->jumlah_pasien++;
-                    r->is_terisi = true;
-
+            if (fgets(line, sizeof(line), file)) {
+                char *token = strtok(line, " ");
+                while (token && r->jumlah_antrian < MAX_PASIEN) {
+                    int id = atoi(token);
+                    if (id > 0) {
+                        Pasien *p = &r->antrian[r->jumlah_antrian++];
+                        p->id = id;
+                        sprintf(p->nama, "Pasien %d", id);
+                    }
                     token = strtok(NULL, " ");
                 }
             }
@@ -94,36 +83,28 @@ void init_denah(Denah *denah, const char *config_path) {
 void tampilkan_denah(const Denah *denah) {
     printf("\n=== DENAH RUMAH SAKIT (STATIS) ===\n");
 
-    // Header kolom
     printf("    ");
     for (int j = 0; j < denah->kolom; j++) {
-        printf("  %-4d", j + 1);
+        printf("   %d   ", j + 1);
     }
-    printf("\n");
-
-    // Garis pembatas
-    printf("    +");
+    printf("\n    ");
     for (int j = 0; j < denah->kolom; j++) {
-        printf("------+");
+        printf("+-------");
     }
-    printf("\n");
+    printf("+\n");
 
-    // Isi denah
     for (int i = 0; i < denah->baris; i++) {
-        printf("%c   |", 'A' + i);
+        printf("%c   ", 'A' + i);
         for (int j = 0; j < denah->kolom; j++) {
             const Ruangan *r = &denah->matrix[i][j];
             char status = r->is_terisi ? (r->dokter.id ? 'D' : 'P') : '_';
-            printf(" %c%-3s |", status, r->id);
+            printf("| %c%-4s", status, r->id);
         }
-        printf("\n");
-
-        // Garis pembatas
-        printf("    +");
+        printf("|\n    ");
         for (int j = 0; j < denah->kolom; j++) {
-            printf("------+");
+            printf("+-------");
         }
-        printf("\n");
+        printf("+\n");
     }
 }
 
@@ -142,7 +123,17 @@ void tampilkan_detail_ruangan(const Denah *denah, const char *id_ruangan) {
                 } else {
                     printf("\n");
                     for (int k = 0; k < r->jumlah_pasien; k++) {
-                        printf("  %d. %s (ID: %d)\n", k+1, r->pasien[k].nama, r->pasien[k].id);
+                        printf("  %d. %s (ID: %d)\n", k + 1, r->pasien[k].nama, r->pasien[k].id);
+                    }
+                }
+
+                printf("Antrian   : ");
+                if (r->jumlah_antrian == 0) {
+                    printf("-\n");
+                } else {
+                    printf("\n");
+                    for (int k = 0; k < r->jumlah_antrian; k++) {
+                        printf("  %d. %s (ID: %d)\n", k + 1, r->antrian[k].nama, r->antrian[k].id);
                     }
                 }
                 return;
@@ -150,6 +141,38 @@ void tampilkan_detail_ruangan(const Denah *denah, const char *id_ruangan) {
         }
     }
     printf("Ruangan %s tidak ditemukan!\n", id_ruangan);
+}
+
+void lihat_semua_antrian(const Denah *denah) {
+    tampilkan_denah(denah);
+    for (int i = 0; i < denah->baris; i++) {
+        for (int j = 0; j < denah->kolom; j++) {
+            const Ruangan *r = &denah->matrix[i][j];
+            if (r->dokter.id != 0) {
+                printf("\n=========== %s ===========\n", r->id);
+                printf("Kapasitas : %d\n", r->kapasitas);
+                printf("Dokter    : %s\n", r->dokter.nama);
+
+                printf("Pasien di dalam ruangan:\n");
+                if (r->jumlah_pasien == 0) {
+                    printf("  Tidak ada pasien di dalam ruangan saat ini.\n");
+                } else {
+                    for (int p = 0; p < r->jumlah_pasien; p++) {
+                        printf("  %d. %s (ID: %d)\n", p + 1, r->pasien[p].nama, r->pasien[p].id);
+                    }
+                }
+
+                printf("Pasien di antrian:\n");
+                if (r->jumlah_antrian == 0) {
+                    printf("  Tidak ada pasien di antrian saat ini.\n");
+                } else {
+                    for (int q = 0; q < r->jumlah_antrian; q++) {
+                        printf("  %d. %s (ID: %d)\n", q + 1, r->antrian[q].nama, r->antrian[q].id);
+                    }
+                }
+            }
+        }
+    }
 }
 
 void free_denah(Denah *denah) {
