@@ -1,16 +1,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "user.h"
-#include "auth.h"
+#include "..\header\user.h"
+#include "..\header\auth.h"
+#include "..\header\denah.h"
 
 int main(){
     UserList users;
     CreateUserList(&users);
     const char *filename = "user.csv";
     load_users(&users, filename);
+
+    Denah denah_rs;
+    init_denah(&denah_rs, "config.txt");
     
     char input[MAX_INPUT_LENGTH];
+    User *user_login = NULL;
 
     while(1){
         printf("\n>>> ");
@@ -18,19 +23,49 @@ int main(){
         input[strcspn(input, "\n")] = '\0';
 
         if (strcmp(input, "LOGIN") == 0){
-            login_ui(&users);
-            while(1){
-                printf("\n>>> ");
-                if (!fgets(input, sizeof(input), stdin)) break;
-                input[strcspn(input, "\n")] = '\0';
-
-                if (strcmp(input, "LOGOUT") == 0){
-                    printf("Sayonara!\n");
-                    break;
+            user_login = login_ui(&users);
+            if (user_login){
+                while(1){
+                    printf("\n>>> ");
+                    if (!fgets(input, sizeof(input), stdin)) break;
+                    input[strcspn(input, "\n")] = '\0';
+                    
+                    if (strcmp(input, "LOGOUT") == 0){
+                        printf("Sayonara!\n");
+                        break;
+                    }
+                    else if (strcmp(input, "LIHAT_DENAH") == 0){
+                        tampilkan_denah(&denah_rs);
+                    }
+                    else if (strncmp(input, "LIHAT_RUANGAN ", 13) == 0) {
+                        char *id_ruangan = input + 13;
+                        tampilkan_detail_ruangan(&denah_rs, id_ruangan);
+                    }
+                    else if (strcmp(input, "LIHAT_ANTRIAN") == 0) {
+                        if (strcmp(user_login->role, "Manager") == 0) {
+                            lihat_semua_antrian(&denah_rs);
+                        } else {
+                            printf("Anda tidak memiliki akses untuk perintah ini.\n");
+                        }
+                    }
+                    else if (strcmp(input, "TAMBAH_DOKTER") == 0){
+                        if (strcmp(user_login->role, "Manager") == 0){
+                            tambah_dokter(&users, filename);
+                        } else{
+                            printf("Akses ditolak. Hanya Manager yang bisa menambahkan dokter.\n");
+                        }
+                    }
+                    else if (strcmp(input, "ASSIGN_DOKTER") == 0){
+                        if (strcmp(user_login->role, "Manager") == 0){
+                            assign_dokter(&users, &denah_rs);
+                        } else{
+                            printf("Akses ditolak. Hanya Manager yang bisa assign dokter.\n");
+                        }
+                    }
                 }
             }
         }
-        else if (strcmp(input, "REGISTER") == 0){
+            else if (strcmp(input, "REGISTER") == 0){
             int result = Register(&users, filename);
             switch (result){
                 case 1: break;
@@ -44,6 +79,12 @@ int main(){
         }
         else if (strcmp(input, "LUPA_PASSWORD") == 0){
             lupa_password(&users, filename);
+        }
+        else if (strcmp(input, "LIHAT_DENAH") == 0) {
+            printf("Silakan login terlebih dahulu untuk melihat denah.\n");
+        }
+        else if (strncmp(input, "LIHAT_RUANGAN ", 13) == 0) {
+            printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
         }
     }
 
