@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-#include "..\header\auth.h"
-#include "..\header\user.h"
+#include "../header/auth.h"
+#include "../header/user.h"
 
 #define MAX_ATTEMPTS 5
 
@@ -307,4 +307,58 @@ void assign_dokter(UserList *user_list, Denah *denah){
     ruangan->is_terisi = true;
 
     printf("\nDokter %s berhasil diassign ke ruangan %s!\n", dokter->username, ruangan->id);
+}
+
+void tampilkan_help(User *user_login) {
+    printf("\n=========== HELP ===========\n\n");
+
+    if (user_login == NULL) {
+        printf("Kamu belum login sebagai role apapun. Silahkan login terlebih dahulu.\n\n");
+        printf("LOGIN: Masuk ke dalam akun yang sudah terdaftar\n");
+        printf("REGISTER: Membuat akun baru\n");
+    } else if (strcmp(user_login->role, "Manager") == 0) {
+        printf("Halo Manager %s. Kenapa kamu memanggil command HELP? Kan kamu manager, tapi yasudahlah kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", user_login->username);
+        printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
+        printf("TAMBAH_DOKTER: Mendaftarkan dokter baru ke sistem\n");
+        printf("ASSIGN_DOKTER: Menempatkan dokter ke dalam ruangan\n");
+        printf("LIHAT_ANTRIAN: Melihat seluruh antrian pasien di semua ruangan\n");
+        printf("LIHAT_DENAH: Menampilkan denah rumah sakit\n");
+        printf("LIHAT_RUANGAN <ID>: Menampilkan detail ruangan tertentu\n");
+    } else if (strcmp(user_login->role, "Dokter") == 0) {
+        printf("Halo Dokter %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", user_login->username);
+        printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
+        printf("DIAGNOSIS: Melakukan diagnosis penyakit pasien berdasarkan kondisi tubuh pasien\n");
+        printf("LIHAT_DENAH: Menampilkan denah rumah sakit\n");
+        printf("LIHAT_RUANGAN <ID>: Menampilkan detail ruangan tempat kamu bertugas\n");
+    } else if (strcmp(user_login->role, "Pasien") == 0) {
+        printf("Selamat datang, %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", user_login->username);
+        printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
+        printf("DAFTAR_CHECKUP: Mendaftarkan diri untuk pemeriksaan dokter\n");
+        printf("LIHAT_DENAH: Menampilkan denah rumah sakit\n");
+        printf("LIHAT_RUANGAN <ID>: Melihat ruangan tempat kamu terdaftar\n");
+    }
+
+    printf("\nFootnote:\n");
+    printf("Untuk menggunakan aplikasi, silahkan masukkan nama fungsi yang terdaftar\n");
+    printf("Jangan lupa untuk memasukkan input yang valid\n");
+}
+
+void Exit(){
+    char ans;
+    while(1)
+    {
+        printf("Apakah Anda mau melakukan penyimpanan file yang sudah diubah? (y/n)");
+        ans=fgetc(stdin);
+        while ((getchar()) != '\n');
+        if(ans=='y')
+        {
+            //savefile
+            break;
+        }
+        else if(ans=='n')
+        {
+            //no savefile
+            break;
+        }
+    }
 }

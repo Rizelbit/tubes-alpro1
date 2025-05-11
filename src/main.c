@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "..\header\user.h"
-#include "..\header\auth.h"
-#include "..\header\denah.h"
+#include "../header/user.h"
+#include "../header/auth.h"
+#include "../header/denah.h"
 
 int main(){
     UserList users;
@@ -32,7 +32,11 @@ int main(){
                     
                     if (strcmp(input, "LOGOUT") == 0){
                         printf("Sayonara!\n");
+                        user_login = NULL;
                         break;
+                    }
+                    else if (strcmp(input, "HELP") == 0){
+                        tampilkan_help(user_login);
                     }
                     else if (strcmp(input, "LIHAT_DENAH") == 0){
                         tampilkan_denah(&denah_rs);
@@ -73,6 +77,9 @@ int main(){
                 case -1: break;
             }
         }
+        else if (strcmp(input, "HELP") == 0){
+            tampilkan_help(user_login);
+        }
         else if (strcmp(input, "LOGOUT") == 0){
             printf("Logout gagal!\n");
             printf("Anda belum login, silahkan login terlebih dahulu sebelum melakukan logout\n");
@@ -85,6 +92,10 @@ int main(){
         }
         else if (strncmp(input, "LIHAT_RUANGAN ", 13) == 0) {
             printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
+        }
+        else if (strcmp(input, "EXIT") == 0){
+            Exit();
+            exit(0);
         }
     }
 

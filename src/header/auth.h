@@ -31,4 +31,10 @@ int tambah_dokter(UserList *list, const char *filename);
 /* Fungsi Assign Dokter ke Ruangan */
 void assign_dokter(UserList *user_list, Denah *denah);
 
+/* Fungsi Help */
+void tampilkan_help(User *user_login);
+
+/* Fungsi Keluar Program */
+void Exit();
+
 #endif

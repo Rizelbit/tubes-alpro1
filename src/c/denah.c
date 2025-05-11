@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
-#include "..\header\denah.h"
+#include "../header/denah.h"
 
 #define MAX_PASIEN 10
 
