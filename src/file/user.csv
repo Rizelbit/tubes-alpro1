@@ -1,0 +1,8 @@
+id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;tekanan_darah_diastolik;detak_jantung;saturasi_oksigen;kadar_gula_darah;berat_badan;tinggi_badan;kadar_kolesterol;kadar_kolesterol_ldl;trombosit
+1;admin;admin123;Manager;none;36.7;120;80;72;98.5;90;65.0;170;190;100;250000
+2;dokter;dok123;Dokter;none;36.6;122;82;75;97.8;95;68.5;172;185;105;240000
+3;pasien;pasien123;Pasien;asma;37.5;130;85;80;96.2;110;70.0;168;200;115;240000
+4;Alfonzo;gantenk;Pasien;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
+5;algojo;ponso;Pasien;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
+6;farel;farel123;Pasien;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
+7;Sutoyo;sutoyo123;Dokter;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
