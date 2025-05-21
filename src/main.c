@@ -4,6 +4,8 @@
 #include "../header/user.h"
 #include "../header/auth.h"
 #include "../header/denah.h"
+#include "../header/menu_user.h"
+#include "../header/utils.h"
 
 int main(){
     UserList users;
@@ -64,6 +66,27 @@ int main(){
                             assign_dokter(&users, &denah_rs);
                         } else{
                             printf("Akses ditolak. Hanya Manager yang bisa assign dokter.\n");
+                        }
+                    }
+                    else if (strcmp(input, "CARI_USER") == 0){
+                        if (strcmp(user_login->role, "Manager") == 0){
+                            cariUser(&users);
+                        } else{
+                            printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
+                        }
+                    }
+                    else if (strcmp(input, "CARI_PASIEN") == 0){
+                        if (strcmp(user_login->role, "Manager") == 0){
+                            cariPasien(&users);
+                        } else{
+                            printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
+                        }
+                    }
+                    else if (strcmp(input, "CARI_DOKTER") == 0){
+                        if (strcmp(user_login->role, "Manager") == 0){
+                            cariDokter(&users);
+                        } else{
+                            printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
                         }
                     }
                 }
