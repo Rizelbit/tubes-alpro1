@@ -68,6 +68,27 @@ int main(){
                             printf("Akses ditolak. Hanya Manager yang bisa assign dokter.\n");
                         }
                     }
+                    else if (strcmp(input, "LIHAT_USER") == 0) {
+                        if (strcmp(user_login->role, "Manager") == 0) {
+                            lihat_user(&users, "ALL");
+                        } else {
+                            printf("Akses ditolak. Hanya Manager yang bisa melihat daftar user.\n");
+                        }
+                    }
+                    else if (strcmp(input, "LIHAT_DOKTER") == 0) {
+                        if (strcmp(user_login->role, "Manager") == 0) {
+                            lihat_user(&users, "Dokter");
+                        } else {
+                            printf("Akses ditolak. Hanya Manager yang bisa melihat daftar dokter.\n");
+                        }
+                    }
+                    else if (strcmp(input, "LIHAT_PASIEN") == 0) {
+                        if (strcmp(user_login->role, "Manager") == 0) {
+                            lihat_user(&users, "Pasien");
+                        } else {
+                            printf("Akses ditolak. Hanya Manager yang bisa melihat daftar pasien.\n");
+                        }
+                    }
                     else if (strcmp(input, "CARI_USER") == 0){
                         if (strcmp(user_login->role, "Manager") == 0){
                             cariUser(&users);

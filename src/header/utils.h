@@ -17,7 +17,7 @@ void strip_newline(char *str);
 
 int binarySearch(UserList user, int low, int high, int x);
 
-void sort(UserList user, int n);
+void sort_by_id(User *arr, int n, int ascending);
 
 void sort_by_name(User *arr, int n, int ascending);
 

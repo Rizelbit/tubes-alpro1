@@ -53,31 +53,30 @@ int binarySearch(UserList user, int low, int high, int x)
     return -1;
 }
 
-void sort(UserList user, int n){
-    int pass, tukar, temp;
-    
-    pass = 1;
-    tukar = 1;
-    
-    while (pass < n && tukar == 1){
-        tukar = 0;
-        for(int i = n-1;i >= pass;i--){
-            if (user.data[i].id < user.data[i-1].id){
-                temp = user.data[i].id;
-                user.data[i].id = user.data[i-1].id;
-                user.data[i-1].id = temp;
-                tukar = 1;
+void sort_by_id(User *arr, int n, int ascending) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if ((ascending && arr[j].id > arr[j+1].id) || 
+                (!ascending && arr[j].id < arr[j+1].id)) {
+                User temp = arr[j];
+                arr[j] = arr[j+1];
+                arr[j+1] = temp;
             }
         }
-        pass++;
     }
 }
 
 void sort_by_name(User *arr, int n, int ascending) {
     for (int i = 0; i < n - 1; i++) {
         for (int j = i + 1; j < n; j++) {
-            if ((ascending && strcmp(arr[i].username, arr[j].username) > 0) ||
-                (!ascending && strcmp(arr[i].username, arr[j].username) < 0)) {
+            char name1[64], name2[64];
+            strcpy(name1, arr[i].username);
+            strcpy(name2, arr[j].username);
+            to_lowercase(name1);
+            to_lowercase(name2);
+            
+            if ((ascending && strcmp(name1, name2) > 0) ||
+                (!ascending && strcmp(name1, name2) < 0)) {
                 User temp = arr[i];
                 arr[i] = arr[j];
                 arr[j] = temp;
