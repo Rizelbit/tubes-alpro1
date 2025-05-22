@@ -8,25 +8,24 @@
 #define MAX_KOLOM 10
 #define MAX_PASIEN 10
 
+
+// 2. Baru include queue.h, yang butuh Pasien
+#include "queue.h"
+
+// 3. Lanjut definisi lainnya
 typedef struct {
     int id;
     char nama[50];
 } Dokter;
 
 typedef struct {
-    int id;
-    char nama[50];
-} Pasien;
-
-typedef struct {
     char id[10];
     int kapasitas;
+    int jumlah_pasien;
+    bool is_terisi;
     Dokter dokter;
     Pasien pasien[MAX_PASIEN];
-    int jumlah_pasien;
-    Pasien antrian[MAX_PASIEN];
-    int jumlah_antrian;
-    bool is_terisi;
+    Queue antrian; 
 } Ruangan;
 
 typedef struct {

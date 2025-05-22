@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include "../header/auth.h"
-#include "../header/user.h"
+#include "header/user.h"
 
 #define MAX_ATTEMPTS 5
 

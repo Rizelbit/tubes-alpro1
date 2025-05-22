@@ -1,18 +1,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../header/user.h"
-#include "../header/auth.h"
-#include "../header/denah.h"
+#include "header/user.h"
+#include "header/auth.h"
+#include "header/denah.h"
+#include "header/utils.h"
 
 int main(){
     UserList users;
     CreateUserList(&users);
-    const char *filename = "user.csv";
+    const char *filename = "file/user.csv";
     load_users(&users, filename);
 
     Denah denah_rs;
-    init_denah(&denah_rs, "config.txt");
+    init_denah(&denah_rs, "file/config.txt");
     
     char input[MAX_INPUT_LENGTH];
     User *user_login = NULL;

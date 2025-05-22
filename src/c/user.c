@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "user.h"
+#include "header/user.h"
 
 void CreateUserList(UserList *list){
     list->size = 0;
@@ -67,7 +67,7 @@ void load_users(UserList *list, const char *filename){
 void save_users(UserList *list, const char *filename){
     FILE *file = fopen(filename, "w");
     if (!file){
-        printf("Gagal menyimpan data ke file!\n", filename);
+        printf("Gagal menyimpan data ke file: %s\n", filename);
         return;
     }
 

@@ -1,6 +1,6 @@
 #include <ctype.h>
 #include <string.h>
-#include "utils.h"
+#include "header/utils.h"
 
 void trim(char *str) {
     char *start = str;
