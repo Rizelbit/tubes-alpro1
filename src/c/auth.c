@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-#include "../header/auth.h"
+#include "header/auth.h"
 #include "header/user.h"
+#include "header/utils.h"
 
 #define MAX_ATTEMPTS 5
 
@@ -57,30 +58,6 @@ User* login_ui(UserList *list){
     return NULL;
 }
 
-int check_case(const char *a, const char *b){
-    while (*a && *b){
-        char char_a = *a;
-        char char_b = *b;
-
-        if (char_a >= 'A' && char_a <= 'Z') char_a += 32;
-        if (char_b >= 'A' && char_b <= 'Z') char_b += 32;
-
-        if (char_a != char_b) return 0;
-        a++;
-        b++;
-    }
-    return (*a == '\0' && *b == '\0');
-}
-
-int isValid_Usn(const char *username){
-    for (int i = 0;username[i];i++){
-        if (!((username[i] >= 'A' && username[i] <= 'Z') || (username[i] >= 'a' && username[i] <= 'z'))){
-            return 0;
-        }
-    }
-    return 1;
-}
-
 int Register(UserList *list, const char *filename){
     char username[MAX_FIELD_LENGTH];
     char password[MAX_FIELD_LENGTH];
@@ -121,30 +98,6 @@ int Register(UserList *list, const char *filename){
 
     printf("\nPasien %s berhasil terdaftar!\n", username);
     return 1;
-}
-
-void rle(const char *username, char *kodeunik){
-    int count = 1;
-    int j = 0;
-    for (int i = 0; username[i] != '\0'; i++)
-    {
-        if (username[i] == username[i + 1])
-        {
-            count++;
-        }
-        else
-        {
-            if (count > 1)
-            {
-                kodeunik[j] = '0' + count;
-                j++;
-            }
-            kodeunik[j] = username[i];
-            j++;
-            count = 1;
-        }
-    }
-    kodeunik[j] = '\0';
 }
 
 void lupa_password(UserList *list, const char *filename){

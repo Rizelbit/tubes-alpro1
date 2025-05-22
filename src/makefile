@@ -1,45 +1,29 @@
 CC = gcc
 CFLAGS = -g -Wall -I.
-BUILD = build
+TARGET_DIR = ../build
+TARGET = $(TARGET_DIR)/program
 
-SRC = main.c \
-      c/auth.c \
-      c/denah.c \
-      c/user.c \
-      c/utils.c \
-      c/queue.c 
-
-OBJ = $(patsubst %.c,$(BUILD)/%.o,$(notdir $(SRC)))
-TARGET = $(BUILD)/program
+SRCS = main.c $(wildcard c/*.c)
+OBJS = $(patsubst %.c,$(TARGET_DIR)/%.o,$(filter %.c,$(SRCS))) \
+       $(patsubst c/%.c,$(TARGET_DIR)/c/%.o,$(filter c/%.c,$(SRCS)))
 
 all: $(TARGET)
 
-$(TARGET): $(OBJ)
+$(TARGET): $(OBJS)
+	@mkdir -p $(TARGET_DIR)
 	$(CC) $(CFLAGS) -o $@ $^
 
-$(BUILD)/main.o: main.c
-	@mkdir -p $(BUILD)
+$(TARGET_DIR)/%.o: %.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD)/auth.o: c/auth.c
-	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD)/denah.o: c/denah.c
-	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD)/user.o: c/user.c
-	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD)/utils.o: c/utils.c
-	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD)/queue.o: c/queue.c
-	@mkdir -p $(BUILD)
+$(TARGET_DIR)/c/%.o: c/%.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(BUILD)
+	rm -rf $(TARGET_DIR)
+	find . -name '*.o' -delete
+
+run:
+	./$(TARGET)
