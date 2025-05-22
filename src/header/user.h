@@ -5,7 +5,7 @@
 #define MAX_FIELD_LENGTH 100
 #define MAX_LINE_LENGTH 1024
 #define MAX_INPUT_LENGTH 50
-
+#define MAX_OBAT_PER_PASIEN 10
 /* ADT User */
 typedef struct {
     int id;

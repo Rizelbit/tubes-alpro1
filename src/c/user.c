@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "header/user.h"
+#include "header/diagnosis.h"
 
 void CreateUserList(UserList *list){
     list->size = 0;
@@ -97,4 +98,11 @@ void save_users(UserList *list, const char *filename){
     }
     
     fclose(file);
+}
+
+void syncDiagnosaListWithUserList(UserList *userList, DiagnosaList *diagnosaList) {
+    CreateDiagnosaList(diagnosaList);
+    for (int i = 0; i < userList->size; i++) {
+        addDiagnosaPasien(diagnosaList, userList->data[i].id);
+    }
 }

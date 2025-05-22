@@ -7,6 +7,7 @@
 #include "header/auth.h"
 #include "header/denah.h"
 #include "header/utils.h"
+#include "header/diagnosis.h" 
 
 int main(){
     UserList users;
@@ -16,7 +17,22 @@ int main(){
 
     Denah denah_rs;
     init_denah(&denah_rs, "file/config.txt");
-    
+
+    // Inisialisasi Diagnosa dan Penyakit List
+    DiagnosaList diagnosaList;
+    CreateDiagnosaList(&diagnosaList);
+
+    PenyakitList penyakitList;
+    CreatePenyakitList(&penyakitList);
+    if (!parsePenyakitCSV(&penyakitList, "file/penyakit.csv")) {
+        printf("Gagal memuat data penyakit!\n");
+    }
+
+    // Sinkronisasi DiagnosaList dengan UserList
+    for (int i = 0; i < users.size; i++) {
+        addDiagnosaPasien(&diagnosaList, users.data[i].id);
+    }
+
     char input[MAX_INPUT_LENGTH];
     User *user_login = NULL;
 
@@ -32,7 +48,7 @@ int main(){
                     printf("\n>>> ");
                     if (!fgets(input, sizeof(input), stdin)) break;
                     input[strcspn(input, "\n")] = '\0';
-                    
+
                     if (strcmp(input, "LOGOUT") == 0){
                         printf("Sayonara!\n");
                         user_login = NULL;
@@ -48,6 +64,30 @@ int main(){
                         char *id_ruangan = input + 13;
                         tampilkan_detail_ruangan(&denah_rs, id_ruangan);
                     }
+                    else if (strcmp(input, "DIAGNOSIS") == 0) {
+                        if (strcmp(user_login->role, "Dokter") == 0) {
+                            bool pasien_diagnosa_ditemukan = false;
+                            for (int i = 0; i < users.size; i++) {
+                                DiagnosaPasien *d = findDiagnosaByUserId(&diagnosaList, users.data[i].id);
+                                if (d && d->penyakit_terdiagnosis[0] == '\0') {
+                                    diagnosis_pasien(&users.data[i], d, &penyakitList);
+                                    if (d->penyakit_terdiagnosis[0] == '\0') {
+                                        printf("\n%s tidak terdiagnosis penyakit apapun!\n", users.data[i].username);
+                                    } else {
+                                        printf("\n%s terdiagnosa penyakit %s!\n", users.data[i].username, d->penyakit_terdiagnosis);
+                                    }
+                                    pasien_diagnosa_ditemukan = true;
+                                    break;
+                                }
+                            }
+                            if (!pasien_diagnosa_ditemukan) {
+                                printf("\nTidak ada pasien untuk diperiksa!\n");
+                            }
+                        } else {
+                            printf("Akses ditolak. Hanya dokter yang dapat melakukan diagnosa.\n");
+                        }
+                    }
+                    // bagian perintah lain tetap seperti semula ...
                     else if (strcmp(input, "LIHAT_ANTRIAN") == 0) {
                         if (strcmp(user_login->role, "Manager") == 0) {
                             lihat_semua_antrian(&denah_rs);
@@ -114,7 +154,7 @@ int main(){
                 }
             }
         }
-            else if (strcmp(input, "REGISTER") == 0){
+        else if (strcmp(input, "REGISTER") == 0){
             int result = Register(&users, filename);
             switch (result){
                 case 1: break;
