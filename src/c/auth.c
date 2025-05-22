@@ -256,7 +256,7 @@ void assign_dokter(UserList *user_list, Denah *denah){
     }
 
     ruangan->dokter.id = dokter->id;
-    snprintf(ruangan->dokter.nama, sizeof(ruangan->dokter.nama), "Dr. %s", dokter->username);
+    snprintf(ruangan->dokter.nama, sizeof(ruangan->dokter.nama), "Dr. %.95s", dokter->username);
     ruangan->is_terisi = true;
 
     printf("\nDokter %s berhasil diassign ke ruangan %s!\n", dokter->username, ruangan->id);

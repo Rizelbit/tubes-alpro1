@@ -15,7 +15,7 @@
 // 3. Lanjut definisi lainnya
 typedef struct {
     int id;
-    char nama[50];
+    char nama[100];
 } Dokter;
 
 typedef struct {
