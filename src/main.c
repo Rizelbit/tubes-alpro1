@@ -31,7 +31,7 @@ int main() {
     }
 
     Denah denah_rs;
-    init_denah(&denah_rs, "file/config.txt");
+    load_config("file/config.txt", &denah_rs, &users);
 
     DiagnosaList diagnosaList;
     CreateDiagnosaList(&diagnosaList);
@@ -192,32 +192,12 @@ int main() {
                             printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
                         }
                     }
-                    else if (strcmp(input, "REGISTER") == 0) {
-                        int result = Register(&users, filename, &usernameSet);
-                        switch (result) {
-                            case 1: break;
-                            case 0: printf("Silahkan menggunakan username lain.\n"); break;
-                            case -1: break;
+                    else if (strcmp(input, "DAFTAR_CHECKUP") == 0) {
+                        if (strcmp(user_login->role, "Pasien") == 0){
+                            daftar_checkup(user_login, &denah_rs);
+                        } else{
+                            printf("Akses ditolak. Hanya pasien yang dapat mendaftar check-up.\n");
                         }
-                    }
-                    else if (strcmp(input, "HELP") == 0) {
-                        tampilkan_help(user_login);
-                    }
-                    else if (strcmp(input, "LOGOUT") == 0) {
-                        printf("Logout gagal!\n");
-                        printf("Anda belum login, silahkan login terlebih dahulu sebelum melakukan logout\n");
-                    }
-                    else if (strcmp(input, "LUPA_PASSWORD") == 0) {
-                        lupa_password(&users, filename);
-                    }
-                    else if (strcmp(input, "LIHAT_DENAH") == 0) {
-                        printf("Silakan login terlebih dahulu untuk melihat denah.\n");
-                    }
-                    else if (strncmp(input, "LIHAT_RUANGAN ", 13) == 0) {
-                        printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
-                    }
-                    else if (strcmp(input, "EXIT") == 0) {
-                        Exit(&users, filename);
                     }
                 }
             }
@@ -247,10 +227,11 @@ int main() {
             printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
         }
         else if (strcmp(input, "EXIT") == 0) {
-            Exit(&users, filename);
+            Exit(&users, filename, &denah_rs);
         }
     }
 
+    free_denah(&denah_rs);
     free_map_penyakit(&map_pengobatan);
     freeSet(&usernameSet);
     return 0;

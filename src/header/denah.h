@@ -3,14 +3,11 @@
 
 #include <stdio.h>
 #include <stdbool.h>
+#include "queueLL.h"
 
 #define MAX_BARIS 10
 #define MAX_KOLOM 10
 #define MAX_PASIEN 10
-
-
-// 2. Baru include queue.h, yang butuh Pasien
-#include "queue.h"
 
 // 3. Lanjut definisi lainnya
 typedef struct {
@@ -24,8 +21,8 @@ typedef struct {
     int jumlah_pasien;
     bool is_terisi;
     Dokter dokter;
-    Pasien pasien[MAX_PASIEN];
-    Queue antrian; 
+    PasienNode pasien[MAX_PASIEN];
+    QueueLL antrian;
 } Ruangan;
 
 typedef struct {
@@ -34,7 +31,8 @@ typedef struct {
     int kolom;
 } Denah;
 
-void init_denah(Denah *denah, const char *config_path);
+void save_config(const char *filename, Denah *denah);
+void load_config(const char *filename, Denah *denah, UserList *users);
 void tampilkan_denah(const Denah *denah);
 void lihat_semua_antrian(const Denah *denah);
 void tampilkan_detail_ruangan(const Denah *denah, const char *id_ruangan);

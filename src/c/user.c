@@ -106,3 +106,12 @@ void syncDiagnosaListWithUserList(UserList *userList, DiagnosaList *diagnosaList
         addDiagnosaPasien(diagnosaList, userList->data[i].id);
     }
 }
+
+User* get_user_by_id(UserList *list, int id) {
+    for (int i = 0; i < list->size; i++) {
+        if (list->data[i].id == id) {
+            return &list->data[i];
+        }
+    }
+    return NULL;
+}
