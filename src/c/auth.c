@@ -2,10 +2,11 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdbool.h>
-#include <stdlib.h>      // Untuk fungsi exit()
+#include <stdlib.h>
 #include "header/auth.h"
 #include "header/user.h"
 #include "header/utils.h"
+#include "header/set.h"
 
 #define MAX_ATTEMPTS 5
 
@@ -60,7 +61,7 @@ User* login_ui(UserList *list){
     return NULL;
 }
 
-int Register(UserList *list, const char *filename){
+int Register(UserList *list, const char *filename, Set *usernameSet){
     char username[MAX_FIELD_LENGTH];
     char password[MAX_FIELD_LENGTH];
 
@@ -76,17 +77,17 @@ int Register(UserList *list, const char *filename){
         return -1;
     }
 
-    for (int i = 0;i < list->size;i++){
-        if (check_case(list->data[i].username, username)){
-            printf("Username already exist!\n");
-            printf("Error: Username %s sudah terdaftar\n", username);
-            return 0;
-        }
+    if (isInSet(usernameSet, username)) {
+        printf("Username already exist!\n");
+        printf("Error: Username %s sudah terdaftar\n", username);
+        return 0;
     }
 
     printf("Password: ");
     if (!fgets(password, sizeof(password), stdin)) return -1;
     password[strcspn(password, "\n")] = '\0';
+
+    insertSet(usernameSet, username);
 
     User new_user = {0};
     new_user.id = list->size + 1;
@@ -158,7 +159,7 @@ void lupa_password(UserList *list, const char *filename){
     printf("Password berhasil diperbarui!\n");
 }
 
-int tambah_dokter(UserList *list, const char *filename){
+int tambah_dokter(UserList *list, const char *filename, Set *usernameSet){
     char username[MAX_FIELD_LENGTH];
     char password[MAX_FIELD_LENGTH];
     
@@ -174,16 +175,16 @@ int tambah_dokter(UserList *list, const char *filename){
         return -1;
     }
 
-    for (int i = 0;i < list->size;i++){
-        if (check_case(list->data[i].username, username)){
-            printf("Sudah ada Dokter bernama %s!\n", username);
-            return 0;
-        }
+    if (isInSet(usernameSet, username)) {
+        printf("Sudah ada Dokter bernama %s!\n", username);
+        return 0;
     }
 
     printf("Password: ");
     if (!fgets(password, sizeof(password), stdin)) return -1;
     password[strcspn(password, "\n")] = '\0';
+
+    insertSet(usernameSet, username);
 
     User new_user = {0};
     new_user.id = list->size + 1;

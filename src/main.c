@@ -10,7 +10,8 @@
 #include "header/utils.h"
 #include "header/diagnosis.h"
 #include "header/pengobatan.h"
-#include "header/pasien.h" 
+#include "header/pasien.h"
+#include "header/set.h"
 
 
 MapPenyakit map_pengobatan;
@@ -21,6 +22,13 @@ int main() {
     CreateUserList(&users);
     const char *filename = "file/user.csv";
     load_users(&users, filename);
+
+    Set usernameSet;
+    CreateSet(&usernameSet);
+
+    for (int i = 0; i < users.size; i++) {
+        insertSet(&usernameSet, users.data[i].username);
+    }
 
     Denah denah_rs;
     init_denah(&denah_rs, "file/config.txt");
@@ -130,7 +138,7 @@ int main() {
                     }
                     else if (strcmp(input, "TAMBAH_DOKTER") == 0) {
                         if (strcmp(user_login->role, "Manager") == 0) {
-                            tambah_dokter(&users, filename);
+                            tambah_dokter(&users, filename, &usernameSet);
                         } else {
                             printf("Akses ditolak. Hanya Manager yang bisa menambahkan dokter.\n");
                         }
@@ -185,7 +193,7 @@ int main() {
                         }
                     }
                     else if (strcmp(input, "REGISTER") == 0) {
-                        int result = Register(&users, filename);
+                        int result = Register(&users, filename, &usernameSet);
                         switch (result) {
                             case 1: break;
                             case 0: printf("Silahkan menggunakan username lain.\n"); break;
@@ -215,7 +223,7 @@ int main() {
             }
         }
         else if (strcmp(input, "REGISTER") == 0) {
-            int result = Register(&users, filename);
+            int result = Register(&users, filename, &usernameSet);
             switch (result) {
                 case 1: break;
                 case 0: printf("Silahkan menggunakan username lain.\n"); break;
@@ -244,6 +252,6 @@ int main() {
     }
 
     free_map_penyakit(&map_pengobatan);
-
+    freeSet(&usernameSet);
     return 0;
 }
