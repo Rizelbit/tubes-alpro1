@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "header/denah.h"
@@ -14,59 +15,77 @@ void init_denah(Denah *denah, const char *config_path) {
     }
 
     char line[256];
-    if (!fgets(line, sizeof(line), file)) return;
-    int b = 0, k = 0;
-    for (int i = 0; line[i] != '\0'; i++) {
-        if (line[i] >= '0' && line[i] <= '9') {
-            if (b == 0) {
-                b = b * 10 + (line[i] - '0');
-            } else {
-                k = k * 10 + (line[i] - '0');
-            }
-        }
+
+    // Baca baris dan kolom
+    if (!fgets(line, sizeof(line), file)) {
+        printf("Gagal membaca baris dan kolom dari file config\n");
+        fclose(file);
+        return;
+    }
+
+    int b, k;
+    if (sscanf(line, "%d %d", &b, &k) != 2) {
+        printf("Format baris dan kolom di config salah. Harus: <baris> <kolom>\n");
+        fclose(file);
+        return;
     }
     denah->baris = b;
     denah->kolom = k;
 
-
-    if (!fgets(line, sizeof(line), file)) return;
-    int kapasitas = 0;
-    for (int i = 0; line[i] != '\0'; i++) {
-        if (line[i] >= '0' && line[i] <= '9') {
-            kapasitas = kapasitas * 10 + (line[i] - '0');
-        }
+    // Baca kapasitas ruangan
+    if (!fgets(line, sizeof(line), file)) {
+        printf("Gagal membaca kapasitas dari file config\n");
+        fclose(file);
+        return;
     }
 
+    int kapasitas;
+    if (sscanf(line, "%d", &kapasitas) != 1) {
+        printf("Format kapasitas di config salah. Harus angka.\n");
+        fclose(file);
+        return;
+    }
+
+    // Inisialisasi tiap ruangan
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
             createQueue(&r->antrian);
+
+            // Buat ID ruangan: A1, A2, B1, B2, dst
             snprintf(r->id, sizeof(r->id), "%c%d", 'A' + i, j + 1);
             r->kapasitas = kapasitas;
             r->jumlah_pasien = 0;
-
             r->is_terisi = false;
+            r->dokter.id = 0;
+            r->dokter.nama[0] = '\0';
 
+            // Baca data dokter dan pasien dari file config per ruangan (jika ada)
+            if (!fgets(line, sizeof(line), file)) {
+                // Jika file habis, maka anggap ruangan kosong
+                continue;
+            }
 
-            if (!fgets(line, sizeof(line), file)) break;
-
+            // Parsing data dokter dan pasien (format bebas angka dipisah spasi)
             int id_dokter = 0;
             int pasien_count = 0;
             int current_number = 0;
             int is_dokter_parsed = 0;
 
-            for (int i = 0; line[i] != '\0'; i++) {
-                if (line[i] >= '0' && line[i] <= '9') {
-                    current_number = current_number * 10 + (line[i] - '0');
-                } else if (line[i] == ' ' || line[i] == '\n') {
+            for (int idx = 0; line[idx] != '\0'; idx++) {
+                if (line[idx] >= '0' && line[idx] <= '9') {
+                    current_number = current_number * 10 + (line[idx] - '0');
+                } else if (line[idx] == ' ' || line[idx] == '\n') {
                     if (current_number > 0) {
                         if (!is_dokter_parsed) {
+                            // Data pertama adalah id dokter
                             id_dokter = current_number;
                             is_dokter_parsed = 1;
                             r->dokter.id = id_dokter;
                             snprintf(r->dokter.nama, sizeof(r->dokter.nama), "Dr. %d", id_dokter);
                             r->is_terisi = true;
                         } else {
+                            // Data berikutnya pasien
                             if (pasien_count < kapasitas) {
                                 Pasien *p = &r->pasien[pasien_count++];
                                 p->id = current_number;
@@ -85,6 +104,7 @@ void init_denah(Denah *denah, const char *config_path) {
             }
         }
     }
+
     fclose(file);
 }
 

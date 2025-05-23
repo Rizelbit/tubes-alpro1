@@ -205,6 +205,7 @@ void assign_dokter(UserList *user_list, Denah *denah){
     printf("Username: ");
     if (!fgets(username, sizeof(username), stdin)) return;
     username[strcspn(username, "\n")] = '\0';
+    trim(username);  // Hapus spasi depan belakang
 
     User *dokter = NULL;
     for (int i = 0;i < user_list->size;i++){
@@ -222,9 +223,18 @@ void assign_dokter(UserList *user_list, Denah *denah){
     printf("Ruangan: ");
     if (!fgets(ruangan_id, sizeof(ruangan_id), stdin)) return;
     ruangan_id[strcspn(ruangan_id, "\n")] = '\0';
+    trim(ruangan_id);  // Hapus spasi depan belakang
 
     Ruangan *ruangan = NULL;
     Ruangan *current_ruangan_dokter = NULL;
+
+    // Debug print: tampilkan semua ruangan id yang ada untuk pengecekan
+    printf("DEBUG: List Ruangan di Denah:\n");
+    for (int i = 0;i < denah->baris;i++){
+        for (int j = 0;j < denah->kolom;j++){
+            printf("  Ruangan: '%s'\n", denah->matrix[i][j].id);
+        }
+    }
 
     for (int i = 0;i < denah->baris;i++){
         for (int j = 0;j < denah->kolom;j++){
@@ -261,6 +271,7 @@ void assign_dokter(UserList *user_list, Denah *denah){
 
     printf("\nDokter %s berhasil diassign ke ruangan %s!\n", dokter->username, ruangan->id);
 }
+
 
 void tampilkan_help(User *user_login) {
     printf("\n=========== HELP ===========\n\n");
