@@ -3,16 +3,16 @@
 
 #include "user.h"
 
-// Hilangkan spasi di awal dan akhir string (in-place)
+// Hilangin spasi di awal dan akhir string (in-place)
 void trim(char *str);
 
 // Konversi string ke lowercase (in-place)
 void to_lowercase(char *str);
 
-// Hilangkan spasi di awal string (mengembalikan pointer baru)
+// Hilangin spasi di awal string (mengembalikan pointer baru)
 char *skip_leading_space(char *str);
 
-// Hilangkan newline akhir (\n) jika ada
+// Hilangin newline akhir (\n) jika ada
 void strip_newline(char *str);
 
 int binarySearch(UserList user, int low, int high, int x);

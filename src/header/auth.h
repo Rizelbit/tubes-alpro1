@@ -26,6 +26,6 @@ void assign_dokter(UserList *user_list, Denah *denah);
 void tampilkan_help(User *user_login);
 
 /* Fungsi Keluar Program */
-void Exit();
+void Exit(UserList *list, const char *filename);
 
 #endif

@@ -1,0 +1,66 @@
+#ifndef PENGOBATAN_H
+#define PENGOBATAN_H
+
+#define MAX_NAMA 100
+
+typedef struct ObatNode {
+    int obat_id;
+    char nama_obat[MAX_NAMA];
+    struct ObatNode *next;
+} ObatNode;
+
+typedef struct {
+    ObatNode *head;
+    int size;
+} ObatList;
+
+typedef struct MapPenyakitEntry {
+    int penyakit_id;
+    char nama_penyakit[MAX_NAMA];
+    ObatList obat_list;
+    struct MapPenyakitEntry *next;
+} MapPenyakitEntry;
+
+typedef struct {
+    MapPenyakitEntry *head;
+    int size;
+} MapPenyakit;
+
+typedef struct {
+    char nama[50];
+    char penyakit[50];
+    int sudah_diagnosis;
+    int sudah_minum_semua_obat;
+    char obat_diminum[10][50];
+    int jumlah_obat_diminum;
+    ObatNode *resep_obat;
+} PasienPengobatan;
+
+// Inisialisasi map penyakit
+void init_map_penyakit(MapPenyakit *map);
+
+// Tambah penyakit baru ke map
+MapPenyakitEntry* add_penyakit(MapPenyakit *map, int penyakit_id, const char *nama_penyakit);
+
+// Cari penyakit berdasarkan id
+MapPenyakitEntry* find_penyakit_by_id(MapPenyakit *map, int penyakit_id);
+
+// Tambah obat ke penyakit
+void add_obat_ke_penyakit(MapPenyakitEntry *penyakit, int obat_id, const char *nama_obat);
+
+// Bebaskan memori map penyakit dan obatnya
+void free_map_penyakit(MapPenyakit *map);
+
+// Load data dari csv
+void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const char *obat_penyakit_csv, MapPenyakit *map);
+
+// Fitur utama
+void fitur_ngobatin(PasienPengobatan *pasien, MapPenyakit *map);
+void fitur_pulangdok(PasienPengobatan *pasien);
+
+// Helper pasien
+void pasien_tambah_obat_diminum(PasienPengobatan *pasien, const char *nama_obat);
+void pasien_tandai_selesai_minum(PasienPengobatan *pasien);
+MapPenyakitEntry* cari_penyakit_berdasar_nama(MapPenyakit *map, const char *nama_penyakit);
+
+#endif

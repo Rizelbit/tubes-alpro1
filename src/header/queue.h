@@ -7,7 +7,7 @@
 typedef struct {
     int id;
     char nama[50];
-} Pasien;
+} Pasien;  // Untuk antrian di ruangan
 
 typedef struct {
     Pasien buffer[CAPACITY];

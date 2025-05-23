@@ -1,5 +1,5 @@
-#ifndef DIAGNOSA_H
-#define DIAGNOSA_H
+#ifndef DIANGNOSIS_H
+#define DIANGNOSIS_H
 
 #include "user.h"
 #include <stdbool.h>

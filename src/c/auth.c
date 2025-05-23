@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include <stdbool.h>
+#include <stdlib.h>      // Untuk fungsi exit()
 #include "header/auth.h"
 #include "header/user.h"
 #include "header/utils.h"
@@ -228,14 +230,6 @@ void assign_dokter(UserList *user_list, Denah *denah){
     Ruangan *ruangan = NULL;
     Ruangan *current_ruangan_dokter = NULL;
 
-    // Debug print: tampilkan semua ruangan id yang ada untuk pengecekan
-    printf("DEBUG: List Ruangan di Denah:\n");
-    for (int i = 0;i < denah->baris;i++){
-        for (int j = 0;j < denah->kolom;j++){
-            printf("  Ruangan: '%s'\n", denah->matrix[i][j].id);
-        }
-    }
-
     for (int i = 0;i < denah->baris;i++){
         for (int j = 0;j < denah->kolom;j++){
             Ruangan *r = &denah->matrix[i][j];
@@ -272,7 +266,6 @@ void assign_dokter(UserList *user_list, Denah *denah){
     printf("\nDokter %s berhasil diassign ke ruangan %s!\n", dokter->username, ruangan->id);
 }
 
-
 void tampilkan_help(User *user_login) {
     printf("\n=========== HELP ===========\n\n");
 
@@ -307,22 +300,28 @@ void tampilkan_help(User *user_login) {
     printf("Jangan lupa untuk memasukkan input yang valid\n");
 }
 
-void Exit(){
+void Exit(UserList *list, const char *filename){
     char ans;
     while(1)
     {
-        printf("Apakah Anda mau melakukan penyimpanan file yang sudah diubah? (y/n)");
+        printf("Apakah Anda mau melakukan penyimpanan file yang sudah diubah? (y/n) ");
         ans=fgetc(stdin);
         while ((getchar()) != '\n');
-        if(ans=='y')
+        ans = tolower(ans);
+        if(ans == 'y')
         {
-            //savefile
-            break;
+            save_users(list, filename);
+            printf("Data berhasil disimpan. Keluar program.\n");
+            exit(0);
         }
-        else if(ans=='n')
+        else if(ans == 'n')
         {
-            //no savefile
-            break;
+            printf("Keluar program tanpa menyimpan data.\n");
+            exit(0);
+        }
+        else
+        {
+            printf("Input tidak valid. Silakan masukkan 'y' atau 'n'.\n");
         }
     }
 }

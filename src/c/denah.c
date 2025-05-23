@@ -46,13 +46,11 @@ void init_denah(Denah *denah, const char *config_path) {
         return;
     }
 
-    // Inisialisasi tiap ruangan
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
             createQueue(&r->antrian);
 
-            // Buat ID ruangan: A1, A2, B1, B2, dst
             snprintf(r->id, sizeof(r->id), "%c%d", 'A' + i, j + 1);
             r->kapasitas = kapasitas;
             r->jumlah_pasien = 0;
@@ -60,13 +58,10 @@ void init_denah(Denah *denah, const char *config_path) {
             r->dokter.id = 0;
             r->dokter.nama[0] = '\0';
 
-            // Baca data dokter dan pasien dari file config per ruangan (jika ada)
             if (!fgets(line, sizeof(line), file)) {
-                // Jika file habis, maka anggap ruangan kosong
                 continue;
             }
 
-            // Parsing data dokter dan pasien (format bebas angka dipisah spasi)
             int id_dokter = 0;
             int pasien_count = 0;
             int current_number = 0;
@@ -78,14 +73,12 @@ void init_denah(Denah *denah, const char *config_path) {
                 } else if (line[idx] == ' ' || line[idx] == '\n') {
                     if (current_number > 0) {
                         if (!is_dokter_parsed) {
-                            // Data pertama adalah id dokter
                             id_dokter = current_number;
                             is_dokter_parsed = 1;
                             r->dokter.id = id_dokter;
                             snprintf(r->dokter.nama, sizeof(r->dokter.nama), "Dr. %d", id_dokter);
                             r->is_terisi = true;
                         } else {
-                            // Data berikutnya pasien
                             if (pasien_count < kapasitas) {
                                 Pasien *p = &r->pasien[pasien_count++];
                                 p->id = current_number;
