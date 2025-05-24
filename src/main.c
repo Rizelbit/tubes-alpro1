@@ -12,6 +12,7 @@
 #include "header/pengobatan.h"
 #include "header/pasien.h"
 #include "header/set.h"
+#include "header/antrian_saya.h"
 
 
 MapPenyakit map_pengobatan;
@@ -190,6 +191,13 @@ int main() {
                             cariDokter(&users);
                         } else {
                             printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
+                        }
+                    }
+                    else if (strcmp(input, "ANTRIAN") == 0) {
+                        if (strcmp(user_login->role, "Pasien") == 0) {
+                            lihat_antrian_pasien(&users, &denah_rs, user_login->id);
+                        } else {
+                            printf("Akses ditolak. Hanya Pasien yang bisa melihat daftar pasien.\n");
                         }
                     }
                     else if (strcmp(input, "REGISTER") == 0) {
