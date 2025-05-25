@@ -24,7 +24,7 @@ void init_denah(Denah *denah, const char *config_path, UserList *user_list) {
     fgets(line, sizeof(line), file);
     sscanf(line, "%d %d", &denah->kapasitas_ruangan, &denah->kapasitas_antrian);
 
-    // Baris 3 - 3 + baris*kolom: isi tiap ruangan
+    // Baris 3 - 3 + baris*kolom: isi tiap ruangan (hanya baca dokter)
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
@@ -36,19 +36,11 @@ void init_denah(Denah *denah, const char *config_path, UserList *user_list) {
 
             if (!fgets(line, sizeof(line), file)) continue;
 
-            int tokens[100], count = 0;
-            char *tok = strtok(line, " ");
-            while (tok && count < 100) {
-                tokens[count++] = atoi(tok);
-                tok = strtok(NULL, " ");
-            }
-
-            if (count == 0) continue;
-
-            int id_dokter = tokens[0];
+            int id_dokter = atoi(strtok(line, " "));
             if (id_dokter != 0) {
                 r->dokter.id = id_dokter;
                 r->is_terisi = true;
+
                 bool ditemukan = false;
                 for (int u = 0; u < user_list->size; u++) {
                     if (user_list->data[u].id == id_dokter && strcmp(user_list->data[u].role, "Dokter") == 0) {
@@ -57,6 +49,7 @@ void init_denah(Denah *denah, const char *config_path, UserList *user_list) {
                         break;
                     }
                 }
+
                 if (!ditemukan) {
                     r->dokter.id = 0;
                     strcpy(r->dokter.nama, "-");
@@ -66,39 +59,6 @@ void init_denah(Denah *denah, const char *config_path, UserList *user_list) {
                 r->dokter.id = 0;
                 strcpy(r->dokter.nama, "-");
                 r->is_terisi = false;
-            }
-            int pasien_dalam = 0;
-            for (int k = 1; k < count; k++) {
-                bool is_pasien = false;
-                for (int u = 0; u < user_list->size; u++) {
-                    if (user_list->data[u].id == tokens[k] && strcmp(user_list->data[u].role, "Pasien") == 0) {
-                        is_pasien = true;
-                        break;
-                    }
-                }
-                if (!is_pasien) continue;
-
-                if (pasien_dalam < r->kapasitas) {
-                    Pasien *p = &r->pasien[pasien_dalam++];
-                    p->id = tokens[k]; // pasien valid
-                    for (int u = 0; u < user_list->size; u++) {
-                        if (user_list->data[u].id == p->id) {
-                            strcpy(p->nama, user_list->data[u].username);
-                            break;
-                        }
-                    }
-                    r->jumlah_pasien++;
-                } else {
-                    Pasien p;
-                    p.id = tokens[k]; // pasien valid
-                    for (int u = 0; u < user_list->size; u++) {
-                        if (user_list->data[u].id == p.id) {
-                            strcpy(p.nama, user_list->data[u].username);
-                            break;
-                        }
-                    }
-                    enqueue(&r->antrian, p);
-                }
             }
         }
     }
