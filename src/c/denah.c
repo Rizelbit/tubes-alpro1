@@ -7,7 +7,7 @@
 
 #define MAX_PASIEN 10
 
-void init_denah(Denah *denah, const char *config_path) {
+void init_denah(Denah *denah, const char *config_path, UserList *user_list) {
     FILE *file = fopen(config_path, "r");
     if (!file) {
         perror("Gagal membuka file config");
@@ -16,83 +16,88 @@ void init_denah(Denah *denah, const char *config_path) {
 
     char line[256];
 
-    // Baca baris dan kolom
-    if (!fgets(line, sizeof(line), file)) {
-        printf("Gagal membaca baris dan kolom dari file config\n");
-        fclose(file);
-        return;
-    }
+    // Baris 1: ukuran denah
+    fgets(line, sizeof(line), file);
+    sscanf(line, "%d %d", &denah->baris, &denah->kolom);
 
-    int b, k;
-    if (sscanf(line, "%d %d", &b, &k) != 2) {
-        printf("Format baris dan kolom di config salah. Harus: <baris> <kolom>\n");
-        fclose(file);
-        return;
-    }
-    denah->baris = b;
-    denah->kolom = k;
+    // Baris 2: kapasitas ruangan dan antrian
+    fgets(line, sizeof(line), file);
+    sscanf(line, "%d %d", &denah->kapasitas_ruangan, &denah->kapasitas_antrian);
 
-    // Baca kapasitas ruangan
-    if (!fgets(line, sizeof(line), file)) {
-        printf("Gagal membaca kapasitas dari file config\n");
-        fclose(file);
-        return;
-    }
-
-    int kapasitas;
-    if (sscanf(line, "%d", &kapasitas) != 1) {
-        printf("Format kapasitas di config salah. Harus angka.\n");
-        fclose(file);
-        return;
-    }
-
+    // Baris 3 - 3 + baris*kolom: isi tiap ruangan
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
-            createQueue(&r->antrian);
-
             snprintf(r->id, sizeof(r->id), "%c%d", 'A' + i, j + 1);
-            r->kapasitas = kapasitas;
+            r->kapasitas = denah->kapasitas_ruangan;
             r->jumlah_pasien = 0;
             r->is_terisi = false;
-            r->dokter.id = 0;
-            r->dokter.nama[0] = '\0';
+            createQueue(&r->antrian);
 
-            if (!fgets(line, sizeof(line), file)) {
-                continue;
+            if (!fgets(line, sizeof(line), file)) continue;
+
+            int tokens[100], count = 0;
+            char *tok = strtok(line, " ");
+            while (tok && count < 100) {
+                tokens[count++] = atoi(tok);
+                tok = strtok(NULL, " ");
             }
 
-            int id_dokter = 0;
-            int pasien_count = 0;
-            int current_number = 0;
-            int is_dokter_parsed = 0;
+            if (count == 0) continue;
 
-            for (int idx = 0; line[idx] != '\0'; idx++) {
-                if (line[idx] >= '0' && line[idx] <= '9') {
-                    current_number = current_number * 10 + (line[idx] - '0');
-                } else if (line[idx] == ' ' || line[idx] == '\n') {
-                    if (current_number > 0) {
-                        if (!is_dokter_parsed) {
-                            id_dokter = current_number;
-                            is_dokter_parsed = 1;
-                            r->dokter.id = id_dokter;
-                            snprintf(r->dokter.nama, sizeof(r->dokter.nama), "Dr. %d", id_dokter);
-                            r->is_terisi = true;
-                        } else {
-                            if (pasien_count < kapasitas) {
-                                Pasien *p = &r->pasien[pasien_count++];
-                                p->id = current_number;
-                                snprintf(p->nama, sizeof(p->nama), "Pasien %d", current_number);
-                                r->jumlah_pasien++;
-                            } else {
-                                Pasien pasien_baru;
-                                pasien_baru.id = current_number;
-                                snprintf(pasien_baru.nama, sizeof(pasien_baru.nama), "Pasien %d", current_number);
-                                enqueue(&r->antrian, pasien_baru);
-                            }
+            int id_dokter = tokens[0];
+            if (id_dokter != 0) {
+                r->dokter.id = id_dokter;
+                r->is_terisi = true;
+                bool ditemukan = false;
+                for (int u = 0; u < user_list->size; u++) {
+                    if (user_list->data[u].id == id_dokter && strcmp(user_list->data[u].role, "Dokter") == 0) {
+                        snprintf(r->dokter.nama, sizeof(r->dokter.nama), "Dr. %s", user_list->data[u].username);
+                        ditemukan = true;
+                        break;
+                    }
+                }
+                if (!ditemukan) {
+                    r->dokter.id = 0;
+                    strcpy(r->dokter.nama, "-");
+                    r->is_terisi = false;
+                }
+            } else {
+                r->dokter.id = 0;
+                strcpy(r->dokter.nama, "-");
+                r->is_terisi = false;
+            }
+            int pasien_dalam = 0;
+            for (int k = 1; k < count; k++) {
+                bool is_pasien = false;
+                for (int u = 0; u < user_list->size; u++) {
+                    if (user_list->data[u].id == tokens[k] && strcmp(user_list->data[u].role, "Pasien") == 0) {
+                        is_pasien = true;
+                        break;
+                    }
+                }
+                if (!is_pasien) continue;
+
+                if (pasien_dalam < r->kapasitas) {
+                    Pasien *p = &r->pasien[pasien_dalam++];
+                    p->id = tokens[k]; // pasien valid
+                    for (int u = 0; u < user_list->size; u++) {
+                        if (user_list->data[u].id == p->id) {
+                            strcpy(p->nama, user_list->data[u].username);
+                            break;
                         }
                     }
-                    current_number = 0;
+                    r->jumlah_pasien++;
+                } else {
+                    Pasien p;
+                    p.id = tokens[k]; // pasien valid
+                    for (int u = 0; u < user_list->size; u++) {
+                        if (user_list->data[u].id == p.id) {
+                            strcpy(p.nama, user_list->data[u].username);
+                            break;
+                        }
+                    }
+                    enqueue(&r->antrian, p);
                 }
             }
         }
@@ -100,7 +105,6 @@ void init_denah(Denah *denah, const char *config_path) {
 
     fclose(file);
 }
-
 
 
 void tampilkan_denah(const Denah *denah) {
