@@ -162,17 +162,17 @@ void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, Diag
         printf("\nDOKTER BELUM ASSIGNED KE RUANGAN MANA PUN!\n");
         return;
     }
-    if (isEmptyQueue(ruang->antrian)) {
+    if (isEmptyLL(&ruang->antrian)) {
         printf("\nTIDAK ADA PASIEN UNTUK DIPERIKSA!\n");
         return;
     }
 
-    Pasien p;
-    dequeue(&ruang->antrian, &p);
+    PasienNode *p = (PasienNode *)malloc(sizeof(PasienNode));
+    dequeue(&ruang->antrian, p);
 
     User *user_pasien = NULL;
     for (int i = 0; i < user_list->size; i++) {
-        if (user_list->data[i].id == p.id) {
+        if (user_list->data[i].id == p->pasien.id) {
             user_pasien = &user_list->data[i];
             break;
         }
@@ -180,6 +180,7 @@ void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, Diag
 
     if (!user_pasien) {
         printf("Pasien tidak ditemukan di data user!\n");
+        free(p);
         return;
     }
 
@@ -196,9 +197,10 @@ void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, Diag
     } else {
         printf("%s terdiagnosa penyakit %s!\n", user_pasien->username, dp->penyakit_terdiagnosis);
         if (ruang->jumlah_pasien < ruang->kapasitas) {
-            ruang->pasien[ruang->jumlah_pasien++] = p;
+            ruang->pasien[ruang->jumlah_pasien++] = *p;
         } else {
             printf("Ruangan penuh, pasien tidak bisa masuk ke ruang perawatan.\n");
         }
     }
+    free(p);
 }

@@ -2,7 +2,7 @@
 #define UTILS_H
 
 #include "user.h"
-#include "denah.h" 
+#include "denah.h"
 
 // Hilangin spasi di awal dan akhir string (in-place)
 void trim(char *str);
@@ -35,7 +35,6 @@ int isValid_Usn(const char *username);
 /* Run Length Encoding */
 void rle(const char *username, char *kodeunik);
 
-/* Ambil pointer ke ruangan tempat dokter dengan ID tertentu bertugas */
 Ruangan* cari_ruangan_dokter(Denah *denah, int id_dokter);
 
 #endif

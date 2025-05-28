@@ -45,5 +45,6 @@ void load_users(UserList *list, const char *filename);
 // Fungsi untuk save data file CSV
 void save_users(UserList *list, const char *filename);
 
+User* get_user_by_id(UserList *list, int id);
 
 #endif

@@ -67,4 +67,5 @@ void pasien_tandai_selesai_minum(PasienPengobatan *pasien);
 MapPenyakitEntry* cari_penyakit_berdasar_nama(MapPenyakit *map, const char *nama_penyakit);
 
 void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, MapPenyakit *map);
+
 #endif

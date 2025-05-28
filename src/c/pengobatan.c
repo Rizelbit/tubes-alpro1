@@ -3,7 +3,6 @@
 #include <string.h>
 #include "header/pengobatan.h"
 #include "header/utils.h"
-#include "header/denah.h"
 #include "header/user.h"
 #include "header/diagnosis.h"
 
@@ -293,8 +292,8 @@ void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list
         return;
     }
 
-    Pasien *p = &ruang->pasien[0];
-    DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, p->id);
+    PasienNode *p = &ruang->pasien[0];
+    DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, p->pasien.id);
     if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
         printf("Pasien tidak memiliki penyakit!\nPasien belum di diagnosis!\n");
         return;

@@ -2,7 +2,10 @@
 #define PASIEN_H
 
 #include "diagnosis.h"      
-#include "pengobatan.h"     
+#include "pengobatan.h"
+#include "denah.h"
+
+void daftar_checkup(User *pasien, Denah *denah);
 
 // Update struct PasienPengobatan dari data User dan DiagnosaList
 void update_pasien_aktif_from_user(PasienPengobatan *pasien, User *user, DiagnosaList *diagnosaList);

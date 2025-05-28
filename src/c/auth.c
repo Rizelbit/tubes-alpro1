@@ -301,7 +301,7 @@ void tampilkan_help(User *user_login) {
     printf("Jangan lupa untuk memasukkan input yang valid\n");
 }
 
-void Exit(UserList *list, const char *filename){
+void Exit(UserList *list, const char *filename, Denah *denah){
     char ans;
     while(1)
     {
@@ -312,6 +312,7 @@ void Exit(UserList *list, const char *filename){
         if(ans == 'y')
         {
             save_users(list, filename);
+            save_config("file/config.txt", denah);
             printf("Data berhasil disimpan. Keluar program.\n");
             exit(0);
         }

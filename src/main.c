@@ -12,7 +12,7 @@
 #include "header/pengobatan.h"
 #include "header/pasien.h"
 #include "header/set.h"
-#include "header/antrian_saya.h"
+#include "header/queueLL.h"
 
 
 MapPenyakit map_pengobatan;
@@ -32,7 +32,7 @@ int main() {
     }
 
     Denah denah_rs;
-    init_denah(&denah_rs, "file/config.txt", &users);
+    load_config("file/config.txt", &denah_rs, &users);
 
     DiagnosaList diagnosaList;
     CreateDiagnosaList(&diagnosaList);
@@ -127,25 +127,24 @@ int main() {
                     }
                     else if (strcmp(input, "NGOBATIN") == 0) {
                         if (strcmp(user_login->role, "Dokter") == 0) {
-                            fitur_ngobatin_dokter(user_login, &denah_rs, &users, &diagnosaList, &map_pengobatan);
+                            fitur_ngobatin(&pasien_aktif, &map_pengobatan);
                         } else {
                             printf("Akses ditolak. Hanya Dokter yang dapat mengobati pasien.\n");
                         }
                     }
                     else if (strcmp(input, "PULANGDOK") == 0) {
                         if (strcmp(user_login->role, "Pasien") == 0) {
-                if (strcmp(user_login->role, "Dokter") == 0) {
-                    Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
-                    if (!ruang) {
-                        printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
-                    }
-                }
-
-                            fitur_pulangdok(&pasien_aktif);
-                        } else {
-                            printf("Akses ditolak. Hanya Pasien yang dapat menggunakan perintah ini.\n");
-                        }
-                    }
+                            if (strcmp(user_login->role, "Dokter") == 0) {
+                                Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
+                                if (!ruang) {
+                                    printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
+                                }
+                            }
+                                fitur_pulangdok(&pasien_aktif);
+                            } else {
+                                printf("Akses ditolak. Hanya Pasien yang dapat menggunakan perintah ini.\n");
+                            }
+                    } 
                     else if (strcmp(input, "LIHAT_ANTRIAN") == 0) {
                         if (strcmp(user_login->role, "Manager") == 0) {
                             lihat_semua_antrian(&denah_rs);
@@ -211,44 +210,23 @@ int main() {
                     }
                     else if (strcmp(input, "ANTRIAN") == 0) {
                         if (strcmp(user_login->role, "Pasien") == 0) {
-                if (strcmp(user_login->role, "Dokter") == 0) {
-                    Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
-                    if (!ruang) {
-                        printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
-                    }
-                }
-
+                            if (strcmp(user_login->role, "Dokter") == 0) {
+                                Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
+                                if (!ruang) {
+                                    printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
+                                }
+                            }
                             lihat_antrian_pasien(&users, &denah_rs, user_login->id);
                         } else {
                             printf("Akses ditolak. Hanya Pasien yang bisa melihat daftar pasien.\n");
                         }
                     }
-                    else if (strcmp(input, "REGISTER") == 0) {
-                        int result = Register(&users, filename, &usernameSet);
-                        switch (result) {
-                            case 1: break;
-                            case 0: printf("Silahkan menggunakan username lain.\n"); break;
-                            case -1: break;
+                    else if (strcmp(input, "DAFTAR_CHECKUP") == 0) {
+                        if (strcmp(user_login->role, "Pasien") == 0){
+                            daftar_checkup(user_login, &denah_rs);
+                        } else{
+                            printf("Akses ditolak. Hanya pasien yang dapat mendaftar check-up.\n");
                         }
-                    }
-                    else if (strcmp(input, "HELP") == 0) {
-                        tampilkan_help(user_login);
-                    }
-                    else if (strcmp(input, "LOGOUT") == 0) {
-                        printf("Logout gagal!\n");
-                        printf("Anda belum login, silahkan login terlebih dahulu sebelum melakukan logout\n");
-                    }
-                    else if (strcmp(input, "LUPA_PASSWORD") == 0) {
-                        lupa_password(&users, filename);
-                    }
-                    else if (strcmp(input, "LIHAT_DENAH") == 0) {
-                        printf("Silakan login terlebih dahulu untuk melihat denah.\n");
-                    }
-                    else if (strncmp(input, "LIHAT_RUANGAN ", 13) == 0) {
-                        printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
-                    }
-                    else if (strcmp(input, "EXIT") == 0) {
-                        Exit(&users, filename);
                     }
                 }
             }
@@ -278,10 +256,11 @@ int main() {
             printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
         }
         else if (strcmp(input, "EXIT") == 0) {
-            Exit(&users, filename);
+            Exit(&users, filename, &denah_rs);
         }
     }
 
+    free_denah(&denah_rs);
     free_map_penyakit(&map_pengobatan);
     freeSet(&usernameSet);
     return 0;
