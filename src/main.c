@@ -127,6 +127,7 @@ int main(int argc, char *argv[]) {
                     }
                     else if (strncmp(input, "LIHAT_RUANGAN ", 13) == 0) {
                         char *id_ruangan = input + 13;
+                        trim(id_ruangan);
                         tampilkan_detail_ruangan(&denah_rs, id_ruangan);
                     }
                     else if (strcmp(input, "DIAGNOSIS") == 0) {
