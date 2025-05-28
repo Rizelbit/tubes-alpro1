@@ -13,16 +13,54 @@
 #include "header/pasien.h"
 #include "header/set.h"
 #include "header/queueLL.h"
+#include "header/save.h"
 
 
 MapPenyakit map_pengobatan;
 PasienPengobatan pasien_aktif; 
 
-int main() {
+int main(int argc, char *argv[]) {
+
     UserList users;
     CreateUserList(&users);
-    const char *filename = "file/user.csv";
-    load_users(&users, filename);
+    char filename[256];
+    char configname[256];
+
+
+
+    Denah denah_rs;
+
+
+    if (argc == 2) 
+    {
+        // Mode dengan parameter folder
+        char folderPath[256];
+        sprintf(folderPath, "data/%s", argv[1]);
+
+        if (!folderExists(folderPath)) {
+            printf("Folder \"%s\" tidak ditemukan.\n", argv[1]);
+            return 1;
+        }
+
+        // Load data dari folder
+        sprintf(filename, "data/%s/user.csv", argv[1]);
+        sprintf(configname, "data/%s/config.txt", argv[1]);
+        load_users(&users, filename);
+        load_config(configname, &denah_rs, &users);
+        printf("Selamat datang kembali di rumah sakit Nimons !\n");
+    } 
+    else if (argc == 1) {
+        // Mode default/manual: load dari file/user.csv dan file/config.txt
+        strcpy(filename, "file/user.csv");
+        strcpy(configname, "file/config.txt");
+        load_users(&users, filename);
+        load_config(configname, &denah_rs, &users);
+    } else {
+        // Salah penggunaan
+        printf("Penggunaan salah!\n");
+        printf("Usage: ./main [nama_folder]\n");
+        return 1;
+    }
 
     Set usernameSet;
     CreateSet(&usernameSet);
@@ -31,8 +69,7 @@ int main() {
         insertSet(&usernameSet, users.data[i].username);
     }
 
-    Denah denah_rs;
-    load_config("file/config.txt", &denah_rs, &users);
+
 
     DiagnosaList diagnosaList;
     CreateDiagnosaList(&diagnosaList);
@@ -256,7 +293,10 @@ int main() {
             printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
         }
         else if (strcmp(input, "EXIT") == 0) {
-            Exit(&users, filename, &denah_rs);
+            Exit(&users, filename, &denah_rs,configname);
+        }
+        else if (strcmp(input, "SAVE") == 0) {
+            SAVE(&users,&denah_rs);
         }
     }
 

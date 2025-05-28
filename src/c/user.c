@@ -115,3 +115,9 @@ User* get_user_by_id(UserList *list, int id) {
     }
     return NULL;
 }
+
+extern UserList userList; // kalau global
+extern Denah denah;       // kalau global
+
+
+

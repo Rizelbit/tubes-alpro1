@@ -1,5 +1,6 @@
 #include <ctype.h>
 #include <string.h>
+#include <sys/stat.h>
 #include "header/user.h"
 #include "header/utils.h"
 #include "header/denah.h"
@@ -157,4 +158,16 @@ Ruangan* cari_ruangan_dokter(Denah *denah, int id_dokter) {
         }
     }
     return NULL;
+}
+
+int folderExists(const char *path) {
+    struct stat st;
+    if (stat(path, &st) == 0 && S_ISDIR(st.st_mode))
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
 }

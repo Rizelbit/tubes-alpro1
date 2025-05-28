@@ -37,4 +37,8 @@ void rle(const char *username, char *kodeunik);
 
 Ruangan* cari_ruangan_dokter(Denah *denah, int id_dokter);
 
+
+int folderExists(const char *path);
+
+
 #endif
