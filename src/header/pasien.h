@@ -3,7 +3,7 @@
 
 #include "diagnosis.h"      
 #include "pengobatan.h"
-#include "denah.h"   
+#include "denah.h"
 
 void daftar_checkup(User *pasien, Denah *denah);
 

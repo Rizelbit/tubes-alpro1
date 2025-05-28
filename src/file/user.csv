@@ -2,7 +2,7 @@ id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;tek
 1;admin;admin123;Manager;;36.7;120;80;72;98.5;90;65.0;170;190;100;250000
 2;dokter;dok123;Dokter;;36.6;122;82;75;97.8;95;68.5;172;185;105;240000
 3;pasien;pasien123;Pasien;asma;37.5;130;85;80;96.2;110;70.0;168;200;115;240000
-4;Alfonzo;gantenk;Pasien;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
+4;Alfonzo;gantenk;Pasien;;36.6;125;80;74;94.0;110;65.0;175;105;115;250000
 5;algojo;ponso;Pasien;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
 6;farel;farel123;Pasien;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
 7;Sutoyo;sutoyo123;Dokter;;0.0;0;0;0;0.0;0;0.0;0;0;0;0
@@ -15,4 +15,4 @@ id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;tek
 14;lolita;pasien123;Pasien;Hipertensi;38.0;140;90;85;95.0;120;75.0;165;210;120;230000
 15;nana;pasien123;Pasien;Diabetes;37.2;125;82;78;97.0;150;80.0;180;195;110;220000
 16;kazama;pasien123;Pasien;;36.8;119;79;72;98.0;95;68.0;170;185;100;250000
-17;jax;pasien123;Pasien;;37.0;124;83;76;96.5;105;72.0;175;190;108;245000
+17;jax;pasien123;Pasien;;37.0;124;83;76;96.5;105;72.0;175;190;108;250000

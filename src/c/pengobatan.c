@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "header/pengobatan.h"
+#include "header/utils.h"
+#include "header/user.h"
+#include "header/diagnosis.h"
 
 typedef struct ObatMapEntry {
     int obat_id;
@@ -274,4 +277,45 @@ MapPenyakitEntry* cari_penyakit_berdasar_nama(MapPenyakit *map, const char *nama
         curr = curr->next;
     }
     return NULL;
+}
+
+void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, MapPenyakit *map) {
+    printf("\n=== NGOBATIN ===\n");
+
+    Ruangan *ruang = cari_ruangan_dokter(denah, dokter_login->id);
+    if (!ruang) {
+        printf("\nDOKTER BELUM ASSIGNED KE RUANGAN MANA PUN!\n");
+        return;
+    }
+    if (ruang->jumlah_pasien == 0) {
+        printf("TIDAK ADA PASIEN DI RUANGAN UNTUK DIOBATI!\n");
+        return;
+    }
+
+    PasienNode *p = &ruang->pasien[0];
+    DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, p->pasien.id);
+    if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
+        printf("Pasien tidak memiliki penyakit!\nPasien belum di diagnosis!\n");
+        return;
+    }
+
+    MapPenyakitEntry *penyakit_map = cari_penyakit_berdasar_nama(map, dp->penyakit_terdiagnosis);
+    if (!penyakit_map || penyakit_map->obat_list.head == NULL) {
+        printf("Obat untuk penyakit %s tidak ditemukan!\n", dp->penyakit_terdiagnosis);
+        return;
+    }
+
+    printf("Pasien memiliki penyakit: %s\n", dp->penyakit_terdiagnosis);
+    printf("Obat yang harus diberikan secara berurutan:\n");
+
+    ObatNode *o = penyakit_map->obat_list.head;
+    int idx = 1;
+    dp->jumlah_resep = 0;
+    while (o && dp->jumlah_resep < MAX_OBAT_PER_PASIEN) {
+        printf("  %d. %s\n", idx++, o->nama_obat);
+        strcpy(dp->resep_obat[dp->jumlah_resep++], o->nama_obat);
+        o = o->next;
+    }
+
+    dp->jumlah_diminu = 0;
 }

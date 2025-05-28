@@ -1,8 +1,10 @@
 #ifndef DIANGNOSIS_H
 #define DIANGNOSIS_H
 
-#include "user.h"
 #include <stdbool.h>
+#include "user.h"
+#include "queueLL.h"
+#include "denah.h"
 
 #define MAX_OBAT_PER_PASIEN 10
 #define MAX_PENYAKIT 50
@@ -45,5 +47,7 @@ int parsePenyakitCSV(PenyakitList *list, const char *filename);
 
 bool cek_kondisi_pasien_terpenuhi(Penyakit *p, User *pasien);
 void diagnosis_pasien(User *pasien, DiagnosaPasien *diagnosa, PenyakitList *list);
+
+void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, PenyakitList *penyakit_list);
 
 #endif

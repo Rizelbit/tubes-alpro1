@@ -1,6 +1,9 @@
 #ifndef PENGOBATAN_H
 #define PENGOBATAN_H
 
+#include "denah.h"
+#include "diagnosis.h"
+
 #define MAX_NAMA 100
 
 typedef struct ObatNode {
@@ -62,5 +65,7 @@ void fitur_pulangdok(PasienPengobatan *pasien);
 void pasien_tambah_obat_diminum(PasienPengobatan *pasien, const char *nama_obat);
 void pasien_tandai_selesai_minum(PasienPengobatan *pasien);
 MapPenyakitEntry* cari_penyakit_berdasar_nama(MapPenyakit *map, const char *nama_penyakit);
+
+void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, MapPenyakit *map);
 
 #endif

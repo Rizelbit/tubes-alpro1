@@ -21,6 +21,8 @@ int isEmptyLL(const QueueLL *q);
 
 void enqueueLL(QueueLL *q, User p);
 
+void dequeue(QueueLL *q, PasienNode *p);
+
 int isInQueueLL(QueueLL *q, int user_id);
 
 int lengthQueueLL(QueueLL *q);

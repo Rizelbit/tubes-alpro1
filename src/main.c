@@ -12,6 +12,7 @@
 #include "header/pengobatan.h"
 #include "header/pasien.h"
 #include "header/set.h"
+#include "header/queueLL.h"
 
 
 MapPenyakit map_pengobatan;
@@ -61,6 +62,13 @@ int main() {
             user_login = login_ui(&users);
             if (user_login) {
                 if (strcmp(user_login->role, "Pasien") == 0) {
+                if (strcmp(user_login->role, "Dokter") == 0) {
+                    Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
+                    if (!ruang) {
+                        printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
+                    }
+                }
+
                     update_pasien_aktif_from_user(&pasien_aktif, user_login, &diagnosaList);
                 }
 
@@ -86,6 +94,8 @@ int main() {
                     }
                     else if (strcmp(input, "DIAGNOSIS") == 0) {
                         if (strcmp(user_login->role, "Dokter") == 0) {
+                            fitur_diagnosis(user_login, &denah_rs, &users, &diagnosaList, &penyakitList);
+                        } else if (strcmp(user_login->role, "Pasien") == 0){
                             int pasien_ditemukan = 0;
                             for (int i = 0; i < users.size; i++) {
                                 DiagnosaPasien *d = findDiagnosaByUserId(&diagnosaList, users.data[i].id);
@@ -124,11 +134,17 @@ int main() {
                     }
                     else if (strcmp(input, "PULANGDOK") == 0) {
                         if (strcmp(user_login->role, "Pasien") == 0) {
-                            fitur_pulangdok(&pasien_aktif);
-                        } else {
-                            printf("Akses ditolak. Hanya Pasien yang dapat menggunakan perintah ini.\n");
-                        }
-                    }
+                            if (strcmp(user_login->role, "Dokter") == 0) {
+                                Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
+                                if (!ruang) {
+                                    printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
+                                }
+                            }
+                                fitur_pulangdok(&pasien_aktif);
+                            } else {
+                                printf("Akses ditolak. Hanya Pasien yang dapat menggunakan perintah ini.\n");
+                            }
+                    } 
                     else if (strcmp(input, "LIHAT_ANTRIAN") == 0) {
                         if (strcmp(user_login->role, "Manager") == 0) {
                             lihat_semua_antrian(&denah_rs);
@@ -190,6 +206,19 @@ int main() {
                             cariDokter(&users);
                         } else {
                             printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
+                        }
+                    }
+                    else if (strcmp(input, "ANTRIAN") == 0) {
+                        if (strcmp(user_login->role, "Pasien") == 0) {
+                            if (strcmp(user_login->role, "Dokter") == 0) {
+                                Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
+                                if (!ruang) {
+                                    printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
+                                }
+                            }
+                            lihat_antrian_pasien(&users, &denah_rs, user_login->id);
+                        } else {
+                            printf("Akses ditolak. Hanya Pasien yang bisa melihat daftar pasien.\n");
                         }
                     }
                     else if (strcmp(input, "DAFTAR_CHECKUP") == 0) {

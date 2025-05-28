@@ -2,6 +2,7 @@
 #include <string.h>
 #include "header/user.h"
 #include "header/utils.h"
+#include "header/denah.h"
 
 void trim(char *str) {
     char *start = str;
@@ -145,4 +146,15 @@ void rle(const char *username, char *kodeunik){
         }
     }
     kodeunik[j] = '\0';
+}
+
+Ruangan* cari_ruangan_dokter(Denah *denah, int id_dokter) {
+    for (int i = 0; i < denah->baris; i++) {
+        for (int j = 0; j < denah->kolom; j++) {
+            if (denah->matrix[i][j].dokter.id == id_dokter) {
+                return &denah->matrix[i][j];
+            }
+        }
+    }
+    return NULL;
 }

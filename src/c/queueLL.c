@@ -26,6 +26,19 @@ void enqueueLL(QueueLL *q, User p){
     q->length++;
 }
 
+void dequeue(QueueLL *q, PasienNode *p) {
+    if (isEmptyLL(q)) return;
+
+    PasienNode *temp = q->head;
+    *p = *temp;  // salin konten node
+    q->head = q->head->next;
+    if (q->head == NULL) {
+        q->tail = NULL;
+    }
+    free(temp);
+    q->length--;
+}
+
 int isInQueueLL(QueueLL *q, int user_id){
     PasienNode *curr = q->head;
     while (curr != NULL){
