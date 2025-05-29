@@ -5,6 +5,7 @@
 #include "header/denah.h"
 #include "header/utils.h"
 #include "header/pengobatan.h"
+#include "header/ui.h"
 
 void CreateDiagnosaList(DiagnosaList *list) {
     list->size = 0;
@@ -169,63 +170,84 @@ void geser_pasien_dalam_ruangan(Ruangan *r) {
 void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, PenyakitList *penyakit_list) {
     Ruangan *ruang = cari_ruangan_dokter(denah, dokter_login->id);
     if (!ruang) {
-        printf("\nDOKTER BELUM ASSIGNED KE RUANGAN MANA PUN!\n");
+        printMerah("\n[!] Dokter belum ditugaskan ke ruangan mana pun!\n");
         return;
     }
+
     if (ruang->jumlah_pasien == 0) {
-        printf("\nTIDAK ADA PASIEN UNTUK DIPERIKSA DI DALAM RUANGAN!\n");
+        printMerah("\n[!] Tidak ada pasien yang menunggu di dalam ruangan!\n");
         return;
     }
-    
+
     User *user_pasien = &ruang->pasien[0].pasien;
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, user_pasien->id);
     if (!dp) {
         addDiagnosaPasien(diag_list, user_pasien->id);
         dp = findDiagnosaByUserId(diag_list, user_pasien->id);
     }
+
     extern PasienPengobatan pasien_aktif;
     strcpy(pasien_aktif.nama, user_pasien->username);
-    strcpy(pasien_aktif.penyakit, dp->penyakit_terdiagnosis);
     pasien_aktif.sudah_diagnosis = 1;
     pasien_aktif.sudah_minum_semua_obat = 0;
     pasien_aktif.jumlah_obat_diminum = 0;
     pasien_aktif.resep_obat = NULL;
+
+    // Diagnosis berdasarkan riwayat
+    bool dari_riwayat = false;
     if (strlen(user_pasien->riwayat_penyakit) > 0) {
         strcpy(dp->penyakit_terdiagnosis, user_pasien->riwayat_penyakit);
         dp->penyakit_terdiagnosis[MAX_FIELD_LENGTH - 1] = '\0';
-
-        printf("%s memiliki riwayat penyakit %s.\n", user_pasien->username, dp->penyakit_terdiagnosis);
-        printf("Langsung lanjut ke proses pengobatan...\n");
-
-        strcpy(pasien_aktif.penyakit, dp->penyakit_terdiagnosis);
-
-        fitur_ngobatin_dokter(dokter_login, denah, user_list, diag_list, &map_pengobatan);
-        return;
+        dari_riwayat = true;
     } else {
+        // Diagnosis manual dari file penyakit.csv
         diagnosis_pasien(user_pasien, dp, penyakit_list);
     }
 
     if (strlen(dp->penyakit_terdiagnosis) == 0) {
-        printf("%s tidak terdiagnosis penyakit apapun!\n", user_pasien->username);
+        printMerah("\n[!] Pasien tidak terdiagnosa penyakit apapun!\n");
 
-        for (int i = 1; i < ruang->jumlah_pasien; i++) {
-            ruang->pasien[i - 1] = ruang->pasien[i];
-        }
-        ruang->jumlah_pasien--;
-        if (ruang->jumlah_pasien == 0) {
-            memset(&ruang->pasien[0], 0, sizeof(PasienNode));
-        }
-        if (ruang->jumlah_pasien < ruang->kapasitas && !isEmptyLL(&ruang->antrian)) {
+        // Geser pasien keluar
+        geser_pasien_dalam_ruangan(ruang);
+
+        // Isi ruangan lagi jika bisa
+        for (int i = 0; i < 2 && ruang->jumlah_pasien < ruang->kapasitas && !isEmptyLL(&ruang->antrian); i++) {
             PasienNode next;
             dequeue(&ruang->antrian, &next);
             ruang->pasien[ruang->jumlah_pasien++] = next;
         }
-        if (ruang->jumlah_pasien < ruang->kapasitas && !isEmptyLL(&ruang->antrian)) {
-            PasienNode next;
-            dequeue(&ruang->antrian, &next);
-            ruang->pasien[ruang->jumlah_pasien++] = next;
-        }
-    } else {
-        printf("%s terdiagnosa penyakit %s!\n", user_pasien->username, dp->penyakit_terdiagnosis);
+        return;
     }
+
+    strcpy(pasien_aktif.penyakit, dp->penyakit_terdiagnosis);
+
+    // OUTPUT KARTU DIAGNOSIS
+    if (dari_riwayat) {
+        printBold("\nRiwayat ditemukan!\n");
+        printBold("Pasien memiliki riwayat penyakit berikut.\n");
+    }
+    printBold("\n❤️  PATIENT CARD\n");
+    printBold("───────────────────────────────────────\n");
+    printBold("👤 Nama     : "); printKuningBold(user_pasien->username); printf("\n");
+    printBold("🆔 ID       : "); printf("%d\n", user_pasien->id);
+    printBold("🧑‍⚕️ Dokter   : "); printKuningBold(dokter_login->username); printf("\n");
+    printBold("🏥 Ruangan  : "); printKuningBold(ruang->id); printf("\n");
+    printBold("🦠 Diagnosis: "); printKuningBold(dp->penyakit_terdiagnosis); printf("\n");
+
+    printBold("\n📋 Status Pemeriksaan:\n");
+    printBold("• Suhu tubuh              : "); printf("%.1f °C\n", user_pasien->suhu_tubuh);
+    printBold("• Tekanan darah sistolik  : "); printf("%d mmHg\n", user_pasien->tekanan_darah_sistolik);
+    printBold("• Tekanan darah diastolik : "); printf("%d mmHg\n", user_pasien->tekanan_darah_diastolik);
+    printBold("• Detak jantung           : "); printf("%d bpm\n", user_pasien->detak_jantung);
+    printBold("• Saturasi oksigen        : "); printf("%.1f %%\n", user_pasien->saturasi_oksigen);
+    printBold("• Gula darah              : "); printf("%d mg/dL\n", user_pasien->kadar_gula_darah);
+    printBold("• Berat badan             : "); printf("%.1f kg\n", user_pasien->berat_badan);
+    printBold("• Tinggi badan            : "); printf("%d cm\n", user_pasien->tinggi_badan);
+    printBold("• Kolesterol              : "); printf("%d mg/dL\n", user_pasien->kadar_kolesterol);
+    printBold("• LDL Kolesterol          : "); printf("%d mg/dL\n", user_pasien->kadar_kolesterol_ldl);
+    printBold("• Trombosit               : "); printf("%d /μL\n", user_pasien->trombosit);
+    printBold("───────────────────────────────────────\n");
+    printBold("\nSilakan lanjutkan proses pengobatan dengan perintah ");
+    printKuningBold("NGOBATIN");
+    printf(".\n");
 }

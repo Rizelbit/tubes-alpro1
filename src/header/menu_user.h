@@ -4,6 +4,7 @@
 #include "user.h"
 #include "utils.h"
 #include "denah.h"
+#include "diagnosis.h"
 
 void lihat_user(UserList *list, const char *filterRole);
 

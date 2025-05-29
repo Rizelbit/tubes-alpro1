@@ -163,8 +163,6 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
 }
 
 void tampilkan_denah(const Denah *denah) {
-    printf("\n=== DENAH RUMAH SAKIT ===\n\n");
-
     printf("     ");
     for (int j = 0; j < denah->kolom; j++) {
         printf("   %-3d  ", j+1);

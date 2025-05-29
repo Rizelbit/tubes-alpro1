@@ -7,6 +7,7 @@
 #include "header/user.h"
 #include "header/utils.h"
 #include "header/set.h"
+#include "header/ui.h"
 
 #define MAX_ATTEMPTS 5
 
@@ -16,12 +17,12 @@ User* login(UserList *list, const char *username, const char *password){
             if (strcmp(list->data[i].password, password) == 0){
                 return &list->data[i];
             } else{
-                printf("Password salah untuk pengguna yang bernama %s!\n", username);
+                printf("\nPassword salah untuk pengguna yang bernama %s!\n", username);
                 return NULL;
             }
         }
     }
-    printf("Tidak ada Manager, Dokter, ataupun Pasien yang bernama %s!\n", username);
+    printf("\nTidak ada Manager, Dokter, ataupun Pasien yang bernama %s!\n", username);
     return NULL;
 }
 
@@ -31,25 +32,20 @@ User* login_ui(UserList *list){
     int attempts = 0;
 
     while (attempts < MAX_ATTEMPTS){
-        printf("\n=== LOGIN ===\n");
+        printf("\n");
+        printKuningBold("█████████████████████████▓▒░\n");
+        printKuningBold("LOGIN PAGE\n\n");
 
-        printf("Username: ");
+        printCyanBold("Username: ");
         if (!fgets(username, sizeof(username), stdin)) continue;
         username[strcspn(username, "\n")] = '\0';
 
-        printf("Password: ");
+        printCyanBold("Password: ");
         if (!fgets(password, sizeof(password), stdin)) continue;
         password[strcspn(password, "\n")] = '\0';
 
         User *user = login(list, username, password);
         if (user){
-            if (strcmp(user->role, "Manager") == 0){
-                printf("\nSelamat pagi Manager %s!\n", user->username);
-            } else if (strcmp(user->role, "Dokter") == 0){
-                printf("\nSelamat pagi Dokter %s!\n", user->username);
-            } else{
-                printf("\nSelamat pagi %s! Ada keluhan apa?\n", user->username);
-            }
             return user;
         }
 
