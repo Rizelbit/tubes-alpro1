@@ -13,16 +13,45 @@
 #include "header/pasien.h"
 #include "header/set.h"
 #include "header/queueLL.h"
-
+#include "header/save.h"
 
 MapPenyakit map_pengobatan;
 PasienPengobatan pasien_aktif; 
 
-int main() {
+int main(int argc, char *argv[]) {
     UserList users;
     CreateUserList(&users);
-    const char *filename = "file/user.csv";
-    load_users(&users, filename);
+    char filename[256];
+    char configname[256];
+
+    Denah denah_rs;
+
+    if (argc == 2) 
+    {
+        char folderPath[256];
+        sprintf(folderPath, "data/%s", argv[1]);
+
+        if (!folderExists(folderPath)) {
+            printf("Folder \"%s\" tidak ditemukan.\n", argv[1]);
+            return 1;
+        }
+
+        sprintf(filename, "data/%s/user.csv", argv[1]);
+        sprintf(configname, "data/%s/config.txt", argv[1]);
+        load_users(&users, filename);
+        load_config(configname, &denah_rs, &users);
+        printf("Selamat datang kembali di rumah sakit Nimons !\n");
+    } 
+    else if (argc == 1) {
+        strcpy(filename, "file/user.csv");
+        strcpy(configname, "file/config.txt");
+        load_users(&users, filename);
+        load_config(configname, &denah_rs, &users);
+    } else {
+        printf("Penggunaan salah!\n");
+        printf("Usage: ./main [nama_folder]\n");
+        return 1;
+    }
 
     Set usernameSet;
     CreateSet(&usernameSet);
@@ -30,9 +59,6 @@ int main() {
     for (int i = 0; i < users.size; i++) {
         insertSet(&usernameSet, users.data[i].username);
     }
-
-    Denah denah_rs;
-    load_config("file/config.txt", &denah_rs, &users);
 
     DiagnosaList diagnosaList;
     CreateDiagnosaList(&diagnosaList);
@@ -61,15 +87,11 @@ int main() {
         if (strcmp(input, "LOGIN") == 0) {
             user_login = login_ui(&users);
             if (user_login) {
-                if (strcmp(user_login->role, "Pasien") == 0) {
                 if (strcmp(user_login->role, "Dokter") == 0) {
                     Ruangan *ruang = cari_ruangan_dokter(&denah_rs, user_login->id);
                     if (!ruang) {
                         printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
                     }
-                }
-
-                    update_pasien_aktif_from_user(&pasien_aktif, user_login, &diagnosaList);
                 }
 
                 while (1) {
@@ -90,6 +112,7 @@ int main() {
                     }
                     else if (strncmp(input, "LIHAT_RUANGAN ", 13) == 0) {
                         char *id_ruangan = input + 13;
+                        trim(id_ruangan);
                         tampilkan_detail_ruangan(&denah_rs, id_ruangan);
                     }
                     else if (strcmp(input, "DIAGNOSIS") == 0) {
@@ -127,7 +150,7 @@ int main() {
                     }
                     else if (strcmp(input, "NGOBATIN") == 0) {
                         if (strcmp(user_login->role, "Dokter") == 0) {
-                            fitur_ngobatin(&pasien_aktif, &map_pengobatan);
+                            fitur_ngobatin_dokter(user_login, &denah_rs, &users, &diagnosaList, &map_pengobatan);
                         } else {
                             printf("Akses ditolak. Hanya Dokter yang dapat mengobati pasien.\n");
                         }
@@ -140,7 +163,7 @@ int main() {
                                     printf("Anda belum ditugaskan ke ruangan mana pun. Silakan hubungi Manager untuk melakukan ASSIGN_DOKTER.\n");
                                 }
                             }
-                                fitur_pulangdok(&pasien_aktif);
+                                fitur_pulangdok(user_login, &diagnosaList, &users, &denah_rs);
                             } else {
                                 printf("Akses ditolak. Hanya Pasien yang dapat menggunakan perintah ini.\n");
                             }
@@ -208,6 +231,46 @@ int main() {
                             printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
                         }
                     }
+                    else if (strcmp(input, "UBAH_DENAH") == 0){
+                        if (strcmp(user_login->role, "Manager") == 0) {
+                            int baris_new, kolom_new;
+                            char temp_input[10];
+
+                            printf("Baris baru: ");
+                            fgets(temp_input, sizeof(temp_input), stdin);
+                            trim(temp_input);
+                            baris_new = atoi(temp_input);
+
+                            printf("\nKolom baru: ");
+                            fgets(temp_input, sizeof(temp_input), stdin);
+                            trim(temp_input);
+                            kolom_new = atoi(temp_input);
+
+                            ubah_denah(&denah_rs, &users, baris_new, kolom_new);
+                        }
+                        else{
+                            printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
+                        }
+                    }
+                    else if (strcmp(input, "PINDAH_DOKTER") == 0){
+                        if (strcmp(user_login->role, "Manager") == 0) {
+                            char rAsal[10];
+                            char rTujuan[10];
+
+                            printf("Ruangan Asal: ");
+                            fgets(rAsal, sizeof(rAsal), stdin);
+                            trim(rAsal);
+
+                            printf("Ruangan Tujuan: ");
+                            fgets(rTujuan, sizeof(rTujuan), stdin);
+                            trim(rTujuan);
+
+                            pindah_dokter(&denah_rs, &users, rAsal, rTujuan);
+                        }
+                        else{
+                            printf("Akses ditolak. Hanya Manager yang memiliki akses.\n");
+                        }
+                    }
                     else if (strcmp(input, "ANTRIAN") == 0) {
                         if (strcmp(user_login->role, "Pasien") == 0) {
                             if (strcmp(user_login->role, "Dokter") == 0) {
@@ -226,6 +289,13 @@ int main() {
                             daftar_checkup(user_login, &denah_rs);
                         } else{
                             printf("Akses ditolak. Hanya pasien yang dapat mendaftar check-up.\n");
+                        }
+                    }
+                    else if (strcmp(input, "MINUM_OBAT") == 0) {
+                        if (strcmp(user_login->role, "Pasien") == 0){
+                            fitur_minum_obat(user_login, &diagnosaList, &map_pengobatan);
+                        } else{
+                            printf("Akses ditolak. Hanya pasien yang dapat mengakses fitur MINUM_OBAT.\n");
                         }
                     }
                 }
@@ -256,7 +326,10 @@ int main() {
             printf("Silakan login terlebih dahulu untuk melihat detail ruangan.\n");
         }
         else if (strcmp(input, "EXIT") == 0) {
-            Exit(&users, filename, &denah_rs);
+            Exit(&users, filename, &denah_rs,configname);
+        }
+        else if (strcmp(input, "SAVE") == 0) {
+            SAVE(&users,&denah_rs);
         }
     }
 

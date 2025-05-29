@@ -12,8 +12,7 @@
 
 typedef struct {
     char nama_penyakit[MAX_FIELD_LENGTH];
-
-    char nama_kriteria[MAX_KRITERIA][MAX_FIELD_LENGTH]; // ex: "suhu_tubuh"
+    char nama_kriteria[MAX_KRITERIA][MAX_FIELD_LENGTH];
     float batas_bawah[MAX_KRITERIA];
     float batas_atas[MAX_KRITERIA];
     int jumlah_kriteria;
@@ -47,7 +46,7 @@ int parsePenyakitCSV(PenyakitList *list, const char *filename);
 
 bool cek_kondisi_pasien_terpenuhi(Penyakit *p, User *pasien);
 void diagnosis_pasien(User *pasien, DiagnosaPasien *diagnosa, PenyakitList *list);
-
+void geser_pasien_dalam_ruangan(Ruangan *r);
 void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, PenyakitList *penyakit_list);
 
 #endif

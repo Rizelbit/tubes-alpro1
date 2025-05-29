@@ -5,6 +5,7 @@
 #include "header/utils.h"
 #include "header/user.h"
 #include "header/diagnosis.h"
+#include "header/denah.h"
 
 typedef struct ObatMapEntry {
     int obat_id;
@@ -113,20 +114,32 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     ObatMap obat_map;
     init_obat_map(&obat_map);
 
+    char line[256];
+    char field[3][MAX_NAMA];
+
     // Load obat.csv
     FILE *fobat = fopen(obat_csv, "r");
     if (!fobat) {
         printf("Gagal buka file %s\n", obat_csv);
         return;
     }
-    char line[256];
-    fgets(line, sizeof(line), fobat); 
+
+    fgets(line, sizeof(line), fobat);
     while (fgets(line, sizeof(line), fobat)) {
-        int id;
-        char nama[MAX_NAMA];
-        if (sscanf(line, "%d,%99[^\n]", &id, nama) == 2) {
-            add_obat_map(&obat_map, id, nama);
+        int i = 0, col = 0, j = 0;
+        while (line[i] != '\0' && line[i] != '\n') {
+            if (line[i] == ',') {
+                field[col][j] = '\0';
+                col++; j = 0;
+            } else {
+                field[col][j++] = line[i];
+            }
+            i++;
         }
+        field[col][j] = '\0';
+
+        int id = atoi(field[0]);
+        add_obat_map(&obat_map, id, field[1]);
     }
     fclose(fobat);
 
@@ -137,13 +150,23 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
         free_obat_map(&obat_map);
         return;
     }
+
     fgets(line, sizeof(line), fpenyakit); 
     while (fgets(line, sizeof(line), fpenyakit)) {
-        int id;
-        char nama[MAX_NAMA];
-        if (sscanf(line, "%d,%99[^,]", &id, nama) == 2) {
-            add_penyakit(map, id, nama);
+        int i = 0, col = 0, j = 0;
+        while (line[i] != '\0' && line[i] != '\n') {
+            if (line[i] == ',') {
+                field[col][j] = '\0';
+                col++; j = 0;
+            } else {
+                field[col][j++] = line[i];
+            }
+            i++;
         }
+        field[col][j] = '\0';
+
+        int id = atoi(field[0]);
+        add_penyakit(map, id, field[1]);
     }
     fclose(fpenyakit);
 
@@ -155,16 +178,29 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
         free_map_penyakit(map);
         return;
     }
+
     fgets(line, sizeof(line), fop); 
     while (fgets(line, sizeof(line), fop)) {
-        int obat_id, penyakit_id, urutan;
-        if (sscanf(line, "%d,%d,%d", &obat_id, &penyakit_id, &urutan) == 3) {
-            MapPenyakitEntry *penyakit = find_penyakit_by_id(map, penyakit_id);
-            if (penyakit) {
-                const char *nama_obat = get_nama_obat(&obat_map, obat_id);
-                if (nama_obat) {
-                    add_obat_ke_penyakit(penyakit, obat_id, nama_obat);
-                }
+        int i = 0, col = 0, j = 0;
+        while (line[i] != '\0' && line[i] != '\n') {
+            if (line[i] == ',') {
+                field[col][j] = '\0';
+                col++; j = 0;
+            } else {
+                field[col][j++] = line[i];
+            }
+            i++;
+        }
+        field[col][j] = '\0';
+
+        int obat_id = atoi(field[0]);
+        int penyakit_id = atoi(field[1]);
+
+        MapPenyakitEntry *penyakit = find_penyakit_by_id(map, penyakit_id);
+        if (penyakit) {
+            const char *nama_obat = get_nama_obat(&obat_map, obat_id);
+            if (nama_obat) {
+                add_obat_ke_penyakit(penyakit, obat_id, nama_obat);
             }
         }
     }
@@ -173,98 +209,144 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     free_obat_map(&obat_map);
 }
 
-void fitur_ngobatin(PasienPengobatan *pasien, MapPenyakit *map) {
-    printf("\n=== NGOBATIN ===\n");
-    printf("Dokter sedang mengobati pasien %s!\n\n", pasien->nama);
-
-    if (pasien->sudah_diagnosis == 0 || strlen(pasien->penyakit) == 0) {
-        printf("Pasien tidak memiliki penyakit!\nPasien belum di diagnosis!\n");
-        return;
-    }
-
-    MapPenyakitEntry *curr = map->head;
-    MapPenyakitEntry *penyakit_map = NULL;
-    while (curr) {
-        if (strcasecmp(curr->nama_penyakit, pasien->penyakit) == 0) {
-            penyakit_map = curr;
-            break;
-        }
-        curr = curr->next;
-    }
-
-    if (!penyakit_map || penyakit_map->obat_list.head == NULL) {
-        printf("Obat untuk penyakit %s tidak ditemukan!\n", pasien->penyakit);
-        return;
-    }
-
-    printf("Pasien memiliki penyakit: %s\n", pasien->penyakit);
-    printf("Obat yang harus diberikan secara berurutan:\n");
-
-    ObatNode *o = penyakit_map->obat_list.head;
-    int idx = 1;
-    while (o) {
-        printf("  %d. %s\n", idx++, o->nama_obat);
-        o = o->next;
-    }
-
-    pasien->resep_obat = penyakit_map->obat_list.head;
-}
-
-// Validasi urutan obat yang diminum pasien sesuai resep
-static int validasi_urutan_obat(PasienPengobatan *pasien) {
-    ObatNode *resep = pasien->resep_obat;
-    int i = 0;
-
-    while (resep && i < pasien->jumlah_obat_diminum) {
-        if (strcasecmp(resep->nama_obat, pasien->obat_diminum[i]) != 0) {
-            return 0;
-        }
-        resep = resep->next;
-        i++;
-    }
-
-    if (resep != NULL || i < pasien->jumlah_obat_diminum) {
+static int validasi_urutan_obat(DiagnosaPasien *dp) {
+    if (dp->jumlah_diminu != dp->jumlah_resep) {
         return 0;
     }
 
+    for (int i = 0; i < dp->jumlah_resep; i++) {
+        if (!check_case(dp->resep_obat[i], dp->obat_diminu[i])) {
+            return 0;
+        }
+    }
     return 1;
 }
 
-void fitur_pulangdok(PasienPengobatan *pasien) {
+void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user_list, Denah *denah_param) {
     printf("\n=== PULANGDOK ===\n");
     printf("Dokter sedang memeriksa keadaanmu...\n\n");
 
-    if (pasien->sudah_diagnosis == 0) {
+    DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
+
+    if (!dp) {
+        printf("Data diagnosis Anda tidak ditemukan.\n");
+        return;
+    }
+
+    if (strlen(dp->penyakit_terdiagnosis) == 0) {
         printf("Kamu belum menerima diagnosis apapun dari dokter, jangan buru-buru pulang!\n");
         return;
     }
 
-    if (pasien->sudah_minum_semua_obat == 0) {
-        printf("Masih ada obat yang belum kamu habiskan, minum semuanya dulu yukk!\n");
+    if (dp->jumlah_resep == 0) {
+        printf("Kamu belum memiliki resep obat dari dokter.\n");
         return;
     }
 
-    if (!validasi_urutan_obat(pasien)) {
+    if (dp->jumlah_diminu == 0) {
+        printf("Kamu belum minum obat apapun, minum semuanya dulu yukk!\n");
+        return;
+    }
+
+    if (dp->jumlah_diminu < dp->jumlah_resep) {
+        printf("Masih ada obat yang belum kamu habiskan, minum semuanya dulu yukk!\n");
+        printf("Obat yang belum diminum:\n");
+        for (int i = 0; i < dp->jumlah_resep; i++) {
+            bool sudah_diminum = false;
+            for (int j = 0; j < dp->jumlah_diminu; j++) {
+                if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
+                    sudah_diminum = true;
+                    break;
+                }
+            }
+            if (!sudah_diminum) {
+                printf("- %s\n", dp->resep_obat[i]);
+            }
+        }
+        return;
+    }
+
+    if (!validasi_urutan_obat(dp)) {
         printf("Maaf, tapi kamu masih belum bisa pulang!\n\n");
         printf("Urutan peminuman obat yang diharapkan:\n");
-        ObatNode *o = pasien->resep_obat;
-        while (o) {
-            printf("%s -> ", o->nama_obat);
-            o = o->next;
+        for (int i = 0; i < dp->jumlah_resep; i++) {
+            if (i > 0) printf(" -> ");
+            printf("%s", dp->resep_obat[i]);
         }
-        printf("\n");
-
-        printf("Urutan obat yang kamu minum\n");
-        for (int i = 0; i < pasien->jumlah_obat_diminum; i++) {
-            printf("%s -> ", pasien->obat_diminum[i]);
+        printf("\n\n");
+        
+        printf("Urutan obat yang kamu minum:\n");
+        for (int i = 0; i < dp->jumlah_diminu; i++) {
+            if (i > 0) printf(" -> ");
+            printf("%s", dp->obat_diminu[i]);
         }
-        printf("\n");
-
+        printf("\n\n");
+        
         printf("Silahkan kunjungi dokter untuk meminta penawar yang sesuai!\n");
         return;
     }
 
     printf("Selamat! Kamu sudah dinyatakan sembuh oleh dokter. Silahkan pulang dan semoga sehat selalu!\n");
+
+    strcpy(pasien_login->riwayat_penyakit, dp->penyakit_terdiagnosis);
+
+    dp->penyakit_terdiagnosis[0] = '\0';
+    dp->jumlah_resep = 0;
+    dp->jumlah_diminu = 0;
+    for (int i = 0; i < MAX_OBAT_PER_PASIEN; i++) {
+        dp->resep_obat[i][0] = '\0';
+        dp->obat_diminu[i][0] = '\0';
+    }
+
+    Ruangan *ruangan_pasien_saat_ini = NULL;
+    for (int i = 0; i < denah_param->baris; i++) {
+        for (int j = 0; j < denah_param->kolom; j++) {
+            Ruangan *r = &denah_param->matrix[i][j];
+            for (int k = 0; k < r->jumlah_pasien; k++) {
+                if (r->pasien[k].pasien.id == pasien_login->id) {
+                    for (int l = k; l < r->jumlah_pasien - 1; l++) {
+                        r->pasien[l] = r->pasien[l+1];
+                    }
+                    memset(&r->pasien[r->jumlah_pasien - 1], 0, sizeof(PasienNode));
+                    r->jumlah_pasien--;
+                    ruangan_pasien_saat_ini = r;
+                    break;
+                }
+            }
+            if (ruangan_pasien_saat_ini) break;
+
+            if (!ruangan_pasien_saat_ini) {
+                PasienNode *curr = r->antrian.head;
+                PasienNode *prev = NULL;
+                while (curr) {
+                    if (curr->pasien.id == pasien_login->id) {
+                        if (prev) {
+                            prev->next = curr->next;
+                            if (curr == r->antrian.tail) r->antrian.tail = prev;
+                        } else {
+                            r->antrian.head = curr->next;
+                            if (r->antrian.head == NULL) r->antrian.tail = NULL;
+                        }
+                        free(curr);
+                        r->antrian.length--;
+                        ruangan_pasien_saat_ini = r;
+                        break;
+                    }
+                    prev = curr;
+                    curr = curr->next;
+                }
+            }   
+            if (ruangan_pasien_saat_ini) break;
+        }
+        if (ruangan_pasien_saat_ini) break;
+    }
+    if (ruangan_pasien_saat_ini && !isEmptyLL(&ruangan_pasien_saat_ini->antrian) && ruangan_pasien_saat_ini->jumlah_pasien < ruangan_pasien_saat_ini->kapasitas) {
+        PasienNode temp_pasien_node;
+        dequeue(&ruangan_pasien_saat_ini->antrian, &temp_pasien_node);
+        ruangan_pasien_saat_ini->pasien[ruangan_pasien_saat_ini->jumlah_pasien] = temp_pasien_node;
+        ruangan_pasien_saat_ini->jumlah_pasien++;
+        printf("Pasien %s dari antrian telah masuk ke ruang perawatan %s.\n", temp_pasien_node.pasien.username, ruangan_pasien_saat_ini->id);
+    }
 }
 
 
@@ -311,11 +393,15 @@ void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list
     ObatNode *o = penyakit_map->obat_list.head;
     int idx = 1;
     dp->jumlah_resep = 0;
+
     while (o && dp->jumlah_resep < MAX_OBAT_PER_PASIEN) {
         printf("  %d. %s\n", idx++, o->nama_obat);
-        strcpy(dp->resep_obat[dp->jumlah_resep++], o->nama_obat);
+
+        memset(dp->resep_obat[dp->jumlah_resep], 0, sizeof(dp->resep_obat[dp->jumlah_resep]));
+        strncpy(dp->resep_obat[dp->jumlah_resep++], o->nama_obat, sizeof(dp->resep_obat[0]) - 1);
+        dp->resep_obat[dp->jumlah_resep - 1][sizeof(dp->resep_obat[0]) - 1] = '\0';
         o = o->next;
     }
 
-    dp->jumlah_diminu = 0;
+    printf("\nResep obat telah diberikan kepada %s.\n", p->pasien.username);
 }

@@ -97,8 +97,6 @@ int Register(UserList *list, const char *filename, Set *usernameSet){
 
     list->data[list->size++] = new_user;
 
-    save_users(list, filename);
-
     printf("\nPasien %s berhasil terdaftar!\n", username);
     return 1;
 }
@@ -154,7 +152,6 @@ void lupa_password(UserList *list, const char *filename){
     password_baru[strcspn(password_baru, "\n")] = '\0';
 
     strcpy(user->password, password_baru);
-    save_users(list, filename);
 
     printf("Password berhasil diperbarui!\n");
 }
@@ -193,7 +190,6 @@ int tambah_dokter(UserList *list, const char *filename, Set *usernameSet){
     strcpy(new_user.role, "Dokter");
 
     list->data[list->size++] = new_user;
-    save_users(list, filename);
 
     printf("\nDokter %s berhasil ditambahkan!\n", username);
     return 1;
@@ -301,7 +297,7 @@ void tampilkan_help(User *user_login) {
     printf("Jangan lupa untuk memasukkan input yang valid\n");
 }
 
-void Exit(UserList *list, const char *filename, Denah *denah){
+void Exit(UserList *list, const char *filename, Denah *denah,const char *configname){
     char ans;
     while(1)
     {
