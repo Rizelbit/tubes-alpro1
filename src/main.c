@@ -14,39 +14,19 @@
 #include "header/set.h"
 #include "header/queueLL.h"
 #include "header/save.h"
-<<<<<<< HEAD
-
-=======
->>>>>>> feat/alfonzo-minum_obat
 
 MapPenyakit map_pengobatan;
-PasienPengobatan pasien_aktif; 
+PasienPengobatan pasien_aktif;
 
 int main(int argc, char *argv[]) {
-<<<<<<< HEAD
-
-=======
->>>>>>> feat/alfonzo-minum_obat
     UserList users;
     CreateUserList(&users);
     char filename[256];
     char configname[256];
-
-<<<<<<< HEAD
-
-
     Denah denah_rs;
 
-
-    if (argc == 2) 
-    {
+    if (argc == 2) {
         // Mode dengan parameter folder
-=======
-    Denah denah_rs;
-
-    if (argc == 2) 
-    {
->>>>>>> feat/alfonzo-minum_obat
         char folderPath[256];
         sprintf(folderPath, "data/%s", argv[1]);
 
@@ -55,30 +35,19 @@ int main(int argc, char *argv[]) {
             return 1;
         }
 
-<<<<<<< HEAD
-        // Load data dari folder
-=======
->>>>>>> feat/alfonzo-minum_obat
         sprintf(filename, "data/%s/user.csv", argv[1]);
         sprintf(configname, "data/%s/config.txt", argv[1]);
         load_users(&users, filename);
         load_config(configname, &denah_rs, &users);
         printf("Selamat datang kembali di rumah sakit Nimons !\n");
-    } 
-    else if (argc == 1) {
-<<<<<<< HEAD
+    } else if (argc == 1) {
         // Mode default/manual: load dari file/user.csv dan file/config.txt
-=======
->>>>>>> feat/alfonzo-minum_obat
         strcpy(filename, "file/user.csv");
         strcpy(configname, "file/config.txt");
         load_users(&users, filename);
         load_config(configname, &denah_rs, &users);
     } else {
-<<<<<<< HEAD
         // Salah penggunaan
-=======
->>>>>>> feat/alfonzo-minum_obat
         printf("Penggunaan salah!\n");
         printf("Usage: ./main [nama_folder]\n");
         return 1;
@@ -91,11 +60,6 @@ int main(int argc, char *argv[]) {
         insertSet(&usernameSet, users.data[i].username);
     }
 
-<<<<<<< HEAD
-
-
-=======
->>>>>>> feat/alfonzo-minum_obat
     DiagnosaList diagnosaList;
     CreateDiagnosaList(&diagnosaList);
 

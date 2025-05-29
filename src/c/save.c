@@ -4,15 +4,7 @@
 #include "header/save.h"
 #include "header/user.h"
 #include "header/denah.h"
-<<<<<<< HEAD
 #include "header/utils.h"  // misal butuh folderExists()
-
-
-
-
-=======
-#include "header/utils.h"
->>>>>>> feat/alfonzo-minum_obat
 
 void saveAllData(char *folderName, UserList *list,Denah *denah) {
     char path[256];
@@ -59,9 +51,5 @@ void SAVE(UserList *list,Denah *denah) {
 
     saveAllData(folderName, list, denah);
     printf("Berhasil menyimpan data di folder %s!\n", fullPath);
-<<<<<<< HEAD
-}
 
-=======
 }
->>>>>>> feat/alfonzo-minum_obat

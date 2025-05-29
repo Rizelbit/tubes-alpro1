@@ -97,10 +97,6 @@ int Register(UserList *list, const char *filename, Set *usernameSet){
 
     list->data[list->size++] = new_user;
 
-<<<<<<< HEAD
-
-=======
->>>>>>> feat/alfonzo-minum_obat
     printf("\nPasien %s berhasil terdaftar!\n", username);
     return 1;
 }
@@ -156,10 +152,6 @@ void lupa_password(UserList *list, const char *filename){
     password_baru[strcspn(password_baru, "\n")] = '\0';
 
     strcpy(user->password, password_baru);
-<<<<<<< HEAD
-
-=======
->>>>>>> feat/alfonzo-minum_obat
 
     printf("Password berhasil diperbarui!\n");
 }
@@ -305,11 +297,7 @@ void tampilkan_help(User *user_login) {
     printf("Jangan lupa untuk memasukkan input yang valid\n");
 }
 
-<<<<<<< HEAD
-void Exit(UserList *list, const char *filename, Denah *denah, const char *configname){
-=======
 void Exit(UserList *list, const char *filename, Denah *denah,const char *configname){
->>>>>>> feat/alfonzo-minum_obat
     char ans;
     while(1)
     {

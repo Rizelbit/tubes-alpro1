@@ -171,9 +171,6 @@ int folderExists(const char *path) {
         return 0;
     }
 }
-<<<<<<< HEAD
-=======
-
 void remove_nonprintable(char *str) {
     char *src = str, *dst = str;
     while (*src) {
@@ -184,4 +181,3 @@ void remove_nonprintable(char *str) {
     }
     *dst = '\0';
 }
->>>>>>> feat/alfonzo-minum_obat
