@@ -3,6 +3,7 @@
 
 #include "denah.h"
 #include "diagnosis.h"
+#include "user.h"
 
 #define MAX_NAMA 100
 
@@ -58,14 +59,13 @@ void free_map_penyakit(MapPenyakit *map);
 void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const char *obat_penyakit_csv, MapPenyakit *map);
 
 // Fitur utama
-void fitur_ngobatin(PasienPengobatan *pasien, MapPenyakit *map);
-void fitur_pulangdok(PasienPengobatan *pasien);
+void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, MapPenyakit *map);
+void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user_list, Denah *denah_param);
 
 // Helper pasien
-void pasien_tambah_obat_diminum(PasienPengobatan *pasien, const char *nama_obat);
-void pasien_tandai_selesai_minum(PasienPengobatan *pasien);
 MapPenyakitEntry* cari_penyakit_berdasar_nama(MapPenyakit *map, const char *nama_penyakit);
 
-void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, MapPenyakit *map);
+extern PasienPengobatan pasien_aktif;
+extern MapPenyakit map_pengobatan;
 
 #endif

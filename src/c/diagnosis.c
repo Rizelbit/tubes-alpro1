@@ -4,6 +4,7 @@
 #include "header/diagnosis.h"
 #include "header/denah.h"
 #include "header/utils.h"
+#include "header/pengobatan.h"
 
 void CreateDiagnosaList(DiagnosaList *list) {
     list->size = 0;
@@ -129,7 +130,6 @@ bool cek_kondisi_pasien_terpenuhi(Penyakit *p, User *pasien) {
         } else if (strcmp(p->nama_kriteria[i], "trombosit") == 0) {
             nilai = pasien->trombosit;
         } else {
-            // kriteria tidak dikenali jadinya ignore atau anggap ga terpenuhi
             return false;
         }
 
@@ -156,51 +156,76 @@ void diagnosis_pasien(User *pasien, DiagnosaPasien *diagnosa, PenyakitList *list
     // Jika tidak cocok penyakit apapun, diagnosa tetap kosong
 }
 
+void geser_pasien_dalam_ruangan(Ruangan *r) {
+    for (int i = 1; i < r->jumlah_pasien; i++) {
+        r->pasien[i - 1] = r->pasien[i];
+    }
+    r->jumlah_pasien--;
+    if (r->jumlah_pasien == 0) {
+        memset(&r->pasien[0], 0, sizeof(PasienNode));
+    }
+}
+
 void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, DiagnosaList *diag_list, PenyakitList *penyakit_list) {
     Ruangan *ruang = cari_ruangan_dokter(denah, dokter_login->id);
     if (!ruang) {
         printf("\nDOKTER BELUM ASSIGNED KE RUANGAN MANA PUN!\n");
         return;
     }
-    if (isEmptyLL(&ruang->antrian)) {
-        printf("\nTIDAK ADA PASIEN UNTUK DIPERIKSA!\n");
+    if (ruang->jumlah_pasien == 0) {
+        printf("\nTIDAK ADA PASIEN UNTUK DIPERIKSA DI DALAM RUANGAN!\n");
         return;
     }
-
-    PasienNode *p = (PasienNode *)malloc(sizeof(PasienNode));
-    dequeue(&ruang->antrian, p);
-
-    User *user_pasien = NULL;
-    for (int i = 0; i < user_list->size; i++) {
-        if (user_list->data[i].id == p->pasien.id) {
-            user_pasien = &user_list->data[i];
-            break;
-        }
-    }
-
-    if (!user_pasien) {
-        printf("Pasien tidak ditemukan di data user!\n");
-        free(p);
-        return;
-    }
-
+    
+    User *user_pasien = &ruang->pasien[0].pasien;
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, user_pasien->id);
     if (!dp) {
         addDiagnosaPasien(diag_list, user_pasien->id);
         dp = findDiagnosaByUserId(diag_list, user_pasien->id);
     }
+    extern PasienPengobatan pasien_aktif;
+    strcpy(pasien_aktif.nama, user_pasien->username);
+    strcpy(pasien_aktif.penyakit, dp->penyakit_terdiagnosis);
+    pasien_aktif.sudah_diagnosis = 1;
+    pasien_aktif.sudah_minum_semua_obat = 0;
+    pasien_aktif.jumlah_obat_diminum = 0;
+    pasien_aktif.resep_obat = NULL;
+    if (strlen(user_pasien->riwayat_penyakit) > 0) {
+        strcpy(dp->penyakit_terdiagnosis, user_pasien->riwayat_penyakit);
+        dp->penyakit_terdiagnosis[MAX_FIELD_LENGTH - 1] = '\0';
 
-    diagnosis_pasien(user_pasien, dp, penyakit_list);
+        printf("%s memiliki riwayat penyakit %s.\n", user_pasien->username, dp->penyakit_terdiagnosis);
+        printf("Langsung lanjut ke proses pengobatan...\n");
+
+        strcpy(pasien_aktif.penyakit, dp->penyakit_terdiagnosis);
+
+        fitur_ngobatin_dokter(dokter_login, denah, user_list, diag_list, &map_pengobatan);
+        return;
+    } else {
+        diagnosis_pasien(user_pasien, dp, penyakit_list);
+    }
 
     if (strlen(dp->penyakit_terdiagnosis) == 0) {
         printf("%s tidak terdiagnosis penyakit apapun!\n", user_pasien->username);
+
+        for (int i = 1; i < ruang->jumlah_pasien; i++) {
+            ruang->pasien[i - 1] = ruang->pasien[i];
+        }
+        ruang->jumlah_pasien--;
+        if (ruang->jumlah_pasien == 0) {
+            memset(&ruang->pasien[0], 0, sizeof(PasienNode));
+        }
+        if (ruang->jumlah_pasien < ruang->kapasitas && !isEmptyLL(&ruang->antrian)) {
+            PasienNode next;
+            dequeue(&ruang->antrian, &next);
+            ruang->pasien[ruang->jumlah_pasien++] = next;
+        }
+        if (ruang->jumlah_pasien < ruang->kapasitas && !isEmptyLL(&ruang->antrian)) {
+            PasienNode next;
+            dequeue(&ruang->antrian, &next);
+            ruang->pasien[ruang->jumlah_pasien++] = next;
+        }
     } else {
         printf("%s terdiagnosa penyakit %s!\n", user_pasien->username, dp->penyakit_terdiagnosis);
-        if (ruang->jumlah_pasien < ruang->kapasitas) {
-            ruang->pasien[ruang->jumlah_pasien++] = *p;
-        } else {
-            printf("Ruangan penuh, pasien tidak bisa masuk ke ruang perawatan.\n");
-        }
     }
-    free(p);
 }
