@@ -85,8 +85,6 @@ void daftar_checkup(User *pasien, Denah *denah) {
 }
 
 void fitur_minum_obat(User *pasien_login, DiagnosaList *diag_list, MapPenyakit *map_penyakit) {
-    printf("\n=== MINUM OBAT ===\n");
-
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
 
     if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
@@ -99,8 +97,107 @@ void fitur_minum_obat(User *pasien_login, DiagnosaList *diag_list, MapPenyakit *
         return;
     }
 
-    printf("\n========= DAFTAR OBAT ========\n");
+    // print daftar obat yang belum diminum
+    printf("\n============ DAFTAR OBAT ============\n");
+    int daftar_idx[dp->jumlah_resep];
+    int count = 0;
+    for (int i = 0; i < dp->jumlah_resep; i++) {
+        bool sudah_diminum = false;
+        for (int j = 0; j < dp->jumlah_diminu; j++) {
+            if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
+                sudah_diminum = true;
+                break;
+            }
+        }
+        if (!sudah_diminum) {
+            printf("%d. %s\n", count + 1, dp->resep_obat[i]);
+            daftar_idx[count++] = i; // save indeks riyal
+        }
+    }
 
+    if (count == 0) {
+        printf("Semua obat sudah diminum.\n");
+        printf("Silakan gunakan perintah PULANGDOK untuk memeriksa status kesembuhan Anda.\n");
+        return;
+    }
+
+    printf(">>> Pilih obat untuk diminum: ");
+    char input[10];
+    fgets(input, sizeof(input), stdin);
+    strip_newline(input);
+    trim(input);
+
+    int pilihan = atoi(input);
+    if (pilihan < 1 || pilihan > count) {
+        printf("\nPilihan nomor tidak tersedia!\n");
+        return;
+    }
+
+    int index_asli = daftar_idx[pilihan - 1];
+    char *nama_obat = dp->resep_obat[index_asli];
+
+    // ini buat masuk ke daftar diminum
+    strncpy(dp->obat_diminu[dp->jumlah_diminu], nama_obat, MAX_FIELD_LENGTH - 1);
+    dp->obat_diminu[dp->jumlah_diminu][MAX_FIELD_LENGTH - 1] = '\0';
+    dp->jumlah_diminu++;
+
+    printf("\nGLEKGLEKGLEK... %s berhasil diminum!!!\n\n", nama_obat);
+
+    // print status terkini
+    printf("=== STATUS OBAT ===\n");
+    printf("Obat yang belum diminum:\n");
+    count = 0;
+    for (int i = 0; i < dp->jumlah_resep; i++) {
+        bool sudah_diminum = false;
+        for (int j = 0; j < dp->jumlah_diminu; j++) {
+            if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
+                sudah_diminum = true;
+                break;
+            }
+        }
+        if (!sudah_diminum) {
+            printf("%d. %s\n", ++count, dp->resep_obat[i]);
+        }
+    }
+    if (count == 0) {
+        printf("- Tidak ada, semua obat sudah diminum.\n");
+    }
+
+    printf("\nObat yang sudah diminum (%d/%d):\n", dp->jumlah_diminu, dp->jumlah_resep);
+    if (dp->jumlah_diminu == 0) {
+        printf("- Belum ada obat yang diminum.\n");
+    } else {
+        for (int i = 0; i < dp->jumlah_diminu; i++) {
+            printf("- %s\n", dp->obat_diminu[i]);
+        }
+    }
+}
+
+void fitur_minum_penawar(User *pasien_login, DiagnosaList *diag_list) {
+    DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
+
+    if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
+        printf("Anda belum memiliki diagnosis penyakit.\n");
+        return;
+    }
+
+    if (dp->jumlah_diminu == 0) {
+        printf("Perut kosong!! Belum ada obat yang dimakan.\n");
+        return;
+    }
+
+    char obat_keluar[MAX_FIELD_LENGTH];
+    strncpy(obat_keluar, dp->obat_diminu[dp->jumlah_diminu - 1], MAX_FIELD_LENGTH - 1);
+    obat_keluar[MAX_FIELD_LENGTH - 1] = '\0';
+    strip_newline(obat_keluar);
+    trim(obat_keluar);
+    remove_nonprintable(obat_keluar);
+    dp->jumlah_diminu--;
+    printf("\nUwekkk!!! %s keluar dan kembali ke inventory\n", obat_keluar);
+
+    printf("\n=== STATUS OBAT ===\n");
+    printf("Obat yang belum diminum:\n");
+    int count = 1;
     bool ada_obat_belum_diminum = false;
     for (int i = 0; i < dp->jumlah_resep; i++) {
         bool sudah_diminum = false;
@@ -111,121 +208,15 @@ void fitur_minum_obat(User *pasien_login, DiagnosaList *diag_list, MapPenyakit *
             }
         }
         if (!sudah_diminum) {
-            printf("%d. %s\n", i + 1, dp->resep_obat[i]);
+            printf("%d. %s\n", count++, dp->resep_obat[i]);
             ada_obat_belum_diminum = true;
         }
     }
-
-    if (!ada_obat_belum_diminum && dp->jumlah_resep > 0) {
-        printf("Semua obat sudah diminum.\n");
-        printf("Silakan gunakan perintah PULANGDOK untuk memeriksa status kesembuhan Anda.\n");
-        return;
-    } else if (dp->jumlah_resep == 0) {
-        printf("Tidak ada obat yang diresepkan.\n");
-        return;
+    if (!ada_obat_belum_diminum) {
+        printf("- Tidak ada, semua obat sudah diminum.\n");
     }
 
-
-    char input_obat[MAX_FIELD_LENGTH];
-    printf(">>> Pilih obat untuk diminum: ");
-    if (!fgets(input_obat, sizeof(input_obat), stdin)) {
-        printf("Input tidak valid.\n");
-        return;
-    }
-    strip_newline(input_obat);
-
-    int pilihan_obat_idx = -1;
-    bool is_numeric = true;
-    for (int i = 0; i < strlen(input_obat); i++) {
-        if (!isdigit(input_obat[i])) {
-            is_numeric = false;
-            break;
-        }
-    }
-    if (is_numeric) {
-        pilihan_obat_idx = atoi(input_obat) - 1; // Konversi ke 0-indexed
-    }
-
-    char *nama_obat_dipilih = (char *)malloc(MAX_FIELD_LENGTH * sizeof(char));
-    if (nama_obat_dipilih == NULL) {
-        printf("Gagal alokasi memori.\n");
-        return;
-    }
-    memset(nama_obat_dipilih, 0, MAX_FIELD_LENGTH * sizeof(char));
-
-    bool obat_ditemukan = false;
-
-    if (pilihan_obat_idx >= 0 && pilihan_obat_idx < dp->jumlah_resep) {
-        strncpy(nama_obat_dipilih, dp->resep_obat[pilihan_obat_idx], MAX_FIELD_LENGTH - 1);
-        nama_obat_dipilih[MAX_FIELD_LENGTH - 1] = '\0';
-        obat_ditemukan = true;
-    } else {
-        // Jika bukan angka, coba cari berdasarkan nama (case-insensitive)
-        for (int i = 0; i < dp->jumlah_resep; i++) {
-            if (check_case(dp->resep_obat[i], input_obat)) {
-                strncpy(nama_obat_dipilih, dp->resep_obat[i], MAX_FIELD_LENGTH - 1);
-                nama_obat_dipilih[MAX_FIELD_LENGTH - 1] = '\0';
-                obat_ditemukan = true;
-                break;
-            }
-        }
-    }
-    
-    if (!obat_ditemukan) {
-        printf("Pilihan obat tidak valid atau tidak ada.\n");
-        free(nama_obat_dipilih);
-        return;
-    }
-
-    for (int i = 0; i < dp->jumlah_diminu; i++) {
-        if (check_case(dp->obat_diminu[i], nama_obat_dipilih)) {
-            printf("Obat %s sudah diminum sebelumnya.\n", nama_obat_dipilih);
-            free(nama_obat_dipilih);
-            return;
-        }
-    }
-
-    if (dp->jumlah_diminu < MAX_OBAT_PER_PASIEN) {
-        memset(dp->obat_diminu[dp->jumlah_diminu], 0, sizeof(dp->obat_diminu[dp->jumlah_diminu]));
-        strncpy(dp->obat_diminu[dp->jumlah_diminu], nama_obat_dipilih, sizeof(dp->obat_diminu[dp->jumlah_diminu]) - 1);
-        dp->obat_diminu[dp->jumlah_diminu][sizeof(dp->obat_diminu[dp->jumlah_diminu]) - 1] = '\0';
-        
-        dp->jumlah_diminu++;
-
-        printf("GLEK GLEK GLEK... %s berhasil diminum!!!\n", nama_obat_dipilih);
-        fflush(stdout);
-
-    } else {
-        printf("Anda sudah terlalu banyak minum obat. Tidak bisa menambahkan lagi.\n");
-    }
-
-    free(nama_obat_dipilih);
-
-    printf("\n=== STATUS OBAT ===\n");
-    printf("========= DAFTAR OBAT ========\n");
-
-    ada_obat_belum_diminum = false;
-    for (int i = 0; i < dp->jumlah_resep; i++) {
-        bool sudah_diminum = false;
-        for (int j = 0; j < dp->jumlah_diminu; j++) {
-            if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
-                sudah_diminum = true;
-                break;
-            }
-        }
-        if (!sudah_diminum) {
-            printf("%d. %s\n", i + 1, dp->resep_obat[i]);
-            ada_obat_belum_diminum = true;
-        }
-    }
-    if (!ada_obat_belum_diminum && dp->jumlah_resep > 0) {
-        printf("Semua obat sudah diminum.\n");
-    } else if (dp->jumlah_resep == 0) {
-        printf("Tidak ada obat yang diresepkan.\n");
-    }
-
-
-    printf("Obat yang sudah diminum (%d/%d):\n", dp->jumlah_diminu, dp->jumlah_resep);
+    printf("\nObat yang sudah diminum (%d/%d):\n", dp->jumlah_diminu, dp->jumlah_resep);
     if (dp->jumlah_diminu == 0) {
         printf("- Belum ada obat yang diminum.\n");
     } else {

@@ -139,6 +139,7 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
         field[col][j] = '\0';
 
         int id = atoi(field[0]);
+        strip_newline(field[1]);
         add_obat_map(&obat_map, id, field[1]);
     }
     fclose(fobat);
@@ -397,9 +398,17 @@ void fitur_ngobatin_dokter(User *dokter_login, Denah *denah, UserList *user_list
     while (o && dp->jumlah_resep < MAX_OBAT_PER_PASIEN) {
         printf("  %d. %s\n", idx++, o->nama_obat);
 
+        char clean_nama_obat[MAX_FIELD_LENGTH];
+        strncpy(clean_nama_obat, o->nama_obat, MAX_FIELD_LENGTH - 1);
+        clean_nama_obat[MAX_FIELD_LENGTH - 1] = '\0';
+        strip_newline(clean_nama_obat);
+        trim(clean_nama_obat);
+
         memset(dp->resep_obat[dp->jumlah_resep], 0, sizeof(dp->resep_obat[dp->jumlah_resep]));
-        strncpy(dp->resep_obat[dp->jumlah_resep++], o->nama_obat, sizeof(dp->resep_obat[0]) - 1);
-        dp->resep_obat[dp->jumlah_resep - 1][sizeof(dp->resep_obat[0]) - 1] = '\0';
+        strncpy(dp->resep_obat[dp->jumlah_resep], clean_nama_obat, sizeof(dp->resep_obat[0]) - 1);
+        dp->resep_obat[dp->jumlah_resep][sizeof(dp->resep_obat[0]) - 1] = '\0';
+        dp->jumlah_resep++;
+
         o = o->next;
     }
 

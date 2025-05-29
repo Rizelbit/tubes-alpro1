@@ -171,3 +171,14 @@ int folderExists(const char *path) {
         return 0;
     }
 }
+
+void remove_nonprintable(char *str) {
+    char *src = str, *dst = str;
+    while (*src) {
+        if (isprint((unsigned char)*src)) {
+            *dst++ = *src;
+        }
+        src++;
+    }
+    *dst = '\0';
+}

@@ -9,4 +9,6 @@ void daftar_checkup(User *pasien, Denah *denah);
 
 void fitur_minum_obat(User *pasien_login, DiagnosaList *diag_list, MapPenyakit *map_penyakit);
 
+void fitur_minum_penawar(User *pasien_login, DiagnosaList *diag_list);
+
 #endif

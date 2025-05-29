@@ -35,6 +35,8 @@ int isValid_Usn(const char *username);
 /* Run Length Encoding */
 void rle(const char *username, char *kodeunik);
 
+void remove_nonprintable(char *str);
+
 Ruangan* cari_ruangan_dokter(Denah *denah, int id_dokter);
 
 int folderExists(const char *path);

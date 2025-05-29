@@ -298,6 +298,13 @@ int main(int argc, char *argv[]) {
                             printf("Akses ditolak. Hanya pasien yang dapat mengakses fitur MINUM_OBAT.\n");
                         }
                     }
+                    else if (strcmp(input, "PENAWAR") == 0) {
+                        if (strcmp(user_login->role, "Pasien") == 0){
+                            fitur_minum_penawar(user_login, &diagnosaList);
+                        } else {
+                            printf("Akses ditolak. Hanya pasien yang dapat mengakses fitur PENAWAR.\n");
+                        }
+                    }
                 }
             }
         }
