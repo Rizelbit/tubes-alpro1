@@ -1,6 +1,6 @@
 #include "header/menu.h"
 
-void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs) {
+void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs, Set *usernameSet) {
     char input[MAX_INPUT_LENGTH];
 
     printKuningBold("\n█████████████████████████▓▒░\n");
@@ -72,7 +72,7 @@ void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users,
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
 
         } else if (strcmp(input, "TAMBAH_DOKTER") == 0) {
-            tambah_dokter(users, "file/user.csv", NULL);
+            tambah_dokter(users, "file/user.csv", usernameSet);
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
 
         } else if (strcmp(input, "ASSIGN_DOKTER") == 0) {
@@ -81,21 +81,24 @@ void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users,
 
         } else if (strcmp(input, "PINDAH_DOKTER") == 0) {
             char rAsal[10], rTujuan[10];
-            printf("Ruangan Asal: "); fgets(rAsal, sizeof(rAsal), stdin); trim(rAsal);
-            printf("Ruangan Tujuan: "); fgets(rTujuan, sizeof(rTujuan), stdin); trim(rTujuan);
+            printCyanBold("Ruangan Asal: "); fgets(rAsal, sizeof(rAsal), stdin); trim(rAsal);
+            printCyanBold("Ruangan Tujuan: "); fgets(rTujuan, sizeof(rTujuan), stdin); trim(rTujuan);
             pindah_dokter(denah_rs, users, rAsal, rTujuan);
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
 
         } else if (strcmp(input, "UBAH_DENAH") == 0) {
             char temp[10];
             int baris, kolom;
-            printf("Baris baru: "); fgets(temp, sizeof(temp), stdin); trim(temp); baris = atoi(temp);
-            printf("Kolom baru: "); fgets(temp, sizeof(temp), stdin); trim(temp); kolom = atoi(temp);
+            printCyanBold("Baris baru: "); fgets(temp, sizeof(temp), stdin); trim(temp); baris = atoi(temp);
+            printCyanBold("Kolom baru: "); fgets(temp, sizeof(temp), stdin); trim(temp); kolom = atoi(temp);
             ubah_denah(denah_rs, users, baris, kolom);
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
-
+        }
+        else if (strcmp(input, "EXIT") == 0){
+            printMerah("\n[!] Command "); printCyanBold("EXIT"); printMerah(" hanya dapat dilakukan jika sudah logout!\n");
+            printMerah("    Silakan "); printCyanBold("LOGOUT"); printMerah(" terlebih dahulu.\n");
         } else {
-            printMerah("[!] Perintah tidak dikenali. Ketik ");
+            printMerah("\n[!] Perintah tidak dikenali. Ketik ");
             printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }
@@ -148,7 +151,10 @@ void menu_dokter(User *user_login, DiagnosaList *diagnosaList, UserList *users, 
             printBold("\nSampai jumpa, Dokter!\n");
             break;
         }
-
+        else if (strcmp(input, "EXIT") == 0){
+            printMerah("\n[!] Command "); printCyanBold("EXIT"); printMerah(" hanya dapat dilakukan jika sudah logout!\n");
+            printMerah("    Silakan "); printCyanBold("LOGOUT"); printMerah(" terlebih dahulu.\n");
+        }
         else {
             printMerah("[!] Perintah tidak dikenali. Ketik ");
             printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");

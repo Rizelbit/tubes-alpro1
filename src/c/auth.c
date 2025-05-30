@@ -221,7 +221,7 @@ void assign_dokter(UserList *user_list, Denah *denah){
         return;
     }
 
-    printf("Ruangan: ");
+    printCyanBold("Ruangan: ");
     if (!fgets(ruangan_id, sizeof(ruangan_id), stdin)) return;
     ruangan_id[strcspn(ruangan_id, "\n")] = '\0';
     trim(ruangan_id);  // Hapus spasi depan belakang

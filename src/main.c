@@ -90,7 +90,7 @@ int main(int argc, char *argv[]) {
             user_login = login_ui(&users);
             if (user_login) {
                 if (strcmp(user_login->role, "Manager") == 0) {
-                    menu_manager(user_login, &diagnosaList, &users, &denah_rs);
+                    menu_manager(user_login, &diagnosaList, &users, &denah_rs, &usernameSet);
                 } else if (strcmp(user_login->role, "Dokter") == 0) {
                     menu_dokter(user_login, &diagnosaList, &users, &denah_rs);
                 } else if (strcmp(user_login->role, "Pasien") == 0) {

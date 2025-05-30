@@ -14,7 +14,7 @@ int KAPASITAS_ANTRIAN = 0;
 void save_config(const char *filename, Denah *denah) {
     FILE *fp = fopen(filename, "w");
     if (!fp) {
-        printMerah("[!] Gagal menyimpan file konfigurasi ke ");
+        printMerah("\n[!] Gagal menyimpan file konfigurasi ke ");
         printKuningBold(filename); printf("\n");
         return;
     }
@@ -51,14 +51,14 @@ void save_config(const char *filename, Denah *denah) {
     }
 
     fclose(fp);
-    printBold("☑️  Konfigurasi berhasil disimpan ke file ");
+    printBold("\n☑️  Konfigurasi berhasil disimpan ke file ");
     printKuningBold(filename); printf("\n");
 }
 
 void load_config(const char *filename, Denah *denah, UserList *users) {
     FILE *fp = fopen(filename, "r");
     if (!fp) {
-        printMerah("[!] Gagal membuka file konfigurasi ");
+        printMerah("\n[!] Gagal membuka file konfigurasi ");
         printKuningBold(filename); printf("\n");
         return;
     }
@@ -66,7 +66,7 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
     char line[256];
     if (!fgets(line, sizeof(line), fp)) {
         fclose(fp);
-        printMerah("[!] Format file konfigurasi tidak valid\n");
+        printMerah("\n[!] Format file konfigurasi tidak valid\n");
         return;
     }
 
@@ -78,7 +78,7 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
 
     if (!fgets(line, sizeof(line), fp)) {
         fclose(fp);
-        printMerah("[!] Format kapasitas tidak valid\n");
+        printMerah("\n[!] Format kapasitas tidak valid\n");
         return;
     }
 
@@ -107,7 +107,7 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
         for (int j = 0; j < denah->kolom; j++) {
             if (!fgets(line, sizeof(line), fp)) {
                 fclose(fp);
-                printMerah("[!] Data ruangan tidak lengkap\n");
+                printMerah("\n[!] Data ruangan tidak lengkap\n");
                 return;
             }
 
@@ -323,7 +323,7 @@ void free_denah(Denah *denah) {
 
 void ubah_denah(Denah *denah_param, UserList *user_list, int new_baris, int new_kolom) {
     if (new_baris <= 0 || new_kolom <= 0 || new_baris > MAX_BARIS || new_kolom > MAX_KOLOM) {
-        printMerah("[!] Ukuran denah tidak valid. Baris dan kolom harus > 0 dan <= "); printf("%d\n", MAX_BARIS);
+        printMerah("\n[!] Ukuran denah tidak valid. Baris dan kolom harus > 0 dan <= "); printf("%d\n", MAX_BARIS);
         return;
     }
 
@@ -388,7 +388,7 @@ void ubah_denah(Denah *denah_param, UserList *user_list, int new_baris, int new_
             }
         }
     }
-    printBold("☑️  Denah rumah sakit berhasil diubah menjadi ");
+    printBold("\n☑️  Denah rumah sakit berhasil diubah menjadi ");
     printf("%d", new_baris); printBold(" baris dan "); printf("%d", new_kolom); printBold(" kolom.\n");
 }
 
@@ -409,22 +409,22 @@ void pindah_dokter(Denah *denah_param, UserList *user_list, const char *ruangan_
     }
 
     if (!ruangan_asal) {
-        printMerah("[!] Ruangan "); printKuningBold(ruangan_asal_id); printMerah(" tidak ditemukan!\n");
+        printMerah("\n[!] Ruangan "); printKuningBold(ruangan_asal_id); printMerah(" tidak ditemukan!\n");
         return;
     }
     if (!ruangan_tujuan) {
-        printMerah("[!] Ruangan "); printKuningBold(ruangan_tujuan_id); printMerah(" tidak ditemukan!\n");
+        printMerah("\n[!] Ruangan "); printKuningBold(ruangan_tujuan_id); printMerah(" tidak ditemukan!\n");
         return;
     }
 
     if (!ruangan_asal->is_terisi) {
-        printMerah("[!] Pemindahan gagal. Ruangan "); printKuningBold(ruangan_asal->id); printMerah(" kosong.\n");
+        printMerah("[\n!] Pemindahan gagal. Ruangan "); printKuningBold(ruangan_asal->id); printMerah(" kosong.\n");
         return;
     }
 
     if (ruangan_tujuan->is_terisi) {
-        printMerah("Pemindahan gagal. Ruangan "); printKuningBold(ruangan_tujuan->id); printMerah(" sudah ditempati oleh ");
-        printKuningBold("Dokter "); printKuningBold(ruangan_tujuan->dokter.nama);
+        printMerah("\nPemindahan gagal. Ruangan "); printKuningBold(ruangan_tujuan->id); printMerah(" sudah ditempati oleh ");
+        printKuningBold("Dokter "); printKuningBold(ruangan_tujuan->dokter.nama); printf("\n");
         return;
     }
 

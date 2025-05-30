@@ -225,7 +225,7 @@ static int validasi_urutan_obat(DiagnosaPasien *dp) {
 }
 
 void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user_list, Denah *denah_param) {
-    printBold("Sedang dilakukan pengecekan oleh dokter...\n\n");
+    printBold("\nSedang dilakukan pengecekan oleh dokter...\n\n");
 
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
 

@@ -224,7 +224,7 @@ void fitur_minum_penawar(User *pasien_login, DiagnosaList *diag_list) {
     }
 
     if (dp->jumlah_diminu == 0) {
-        printMerah("[!] Perut kosong!! Belum ada obat yang dimakan.\n");
+        printMerah("[!] Perutmu kosong nih! Belum ada obat yang diminum.\n");
         return;
     }
 
