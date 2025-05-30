@@ -1,6 +1,6 @@
 #include "header/menu.h"
 
-void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs, Set *usernameSet) {
+void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs, Set *usernameSet, const char *filename) {
     char input[MAX_INPUT_LENGTH];
 
     printKuningBold("\n█████████████████████████▓▒░\n");
@@ -72,7 +72,7 @@ void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users,
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
 
         } else if (strcmp(input, "TAMBAH_DOKTER") == 0) {
-            tambah_dokter(users, "file/user.csv", usernameSet);
+            tambah_dokter(users, filename, usernameSet);
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
 
         } else if (strcmp(input, "ASSIGN_DOKTER") == 0) {
