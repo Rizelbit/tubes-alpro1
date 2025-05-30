@@ -79,6 +79,7 @@ int main(int argc, char *argv[]) {
         printCyanBold("  #️⃣  REGISTER        "); printBold("→ Daftarkan akun baru\n");
         printCyanBold("  #️⃣  LUPA_PASSWORD   "); printBold("→ Reset kata sandi\n");
         printCyanBold("  #️⃣  HELP            "); printBold("→ Lihat command list\n");
+        printCyanBold("  #️⃣  SAVE            "); printBold("→ Menyimpan progress\n");
         printCyanBold("  #️⃣  EXIT            "); printBold("→ Keluar dari aplikasi\n");
 
         printCyanBold("\n███▓▒░ ");
@@ -101,7 +102,7 @@ int main(int argc, char *argv[]) {
             int result = Register(&users, filename, &usernameSet);
             if (result == 0) printf("Silahkan menggunakan username lain.\n");
         } else if (strcmp(input, "HELP") == 0) {
-            tampilkan_help(user_login);
+            started_help();
         } else if (strcmp(input, "LUPA_PASSWORD") == 0) {
             lupa_password(&users, filename);
         } else if (strcmp(input, "EXIT") == 0) {
@@ -109,7 +110,8 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(input, "SAVE") == 0) {
             SAVE(&users, &denah_rs);
         } else {
-            printf("Perintah tidak dikenali.\n");
+            printMerah("[!] Perintah tidak dikenali. Ketik ");
+            printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }
 

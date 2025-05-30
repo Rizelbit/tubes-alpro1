@@ -121,7 +121,7 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     // Load obat.csv
     FILE *fobat = fopen(obat_csv, "r");
     if (!fobat) {
-        printf("Gagal buka file %s\n", obat_csv);
+        printMerah("[!] Gagak buka file "); printKuningBold(obat_csv); printf(".\n");
         return;
     }
 
@@ -148,7 +148,7 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     // Load penyakit.csv
     FILE *fpenyakit = fopen(penyakit_csv, "r");
     if (!fpenyakit) {
-        printf("Gagal buka file %s\n", penyakit_csv);
+        printMerah("[!] Gagal buka file "); printKuningBold(penyakit_csv); printf(".\n");
         free_obat_map(&obat_map);
         return;
     }
@@ -175,7 +175,7 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     // Load obat_penyakit.csv
     FILE *fop = fopen(obat_penyakit_csv, "r");
     if (!fop) {
-        printf("Gagal buka file %s\n", obat_penyakit_csv);
+        printMerah("[!] Gagal buka file "); printKuningBold(obat_penyakit_csv); printMerah(".\n");
         free_obat_map(&obat_map);
         free_map_penyakit(map);
         return;

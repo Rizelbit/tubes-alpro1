@@ -95,9 +95,8 @@ void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users,
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
 
         } else {
-            printMerah("Perintah tidak dikenali.\n");
-            printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
-
+            printMerah("[!] Perintah tidak dikenali. Ketik ");
+            printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }
 }
@@ -151,7 +150,8 @@ void menu_dokter(User *user_login, DiagnosaList *diagnosaList, UserList *users, 
         }
 
         else {
-            printMerah("Perintah tidak dikenali. Ketik HELP untuk melihat daftar perintah.\n");
+            printMerah("[!] Perintah tidak dikenali. Ketik ");
+            printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }
 }
@@ -197,9 +197,9 @@ void menu_pasien(User *user_login, DiagnosaList *diagnosaList, UserList *users, 
                     if (d && d->penyakit_terdiagnosis[0] == '\0') {
                         diagnosis_pasien(&users->data[i], d, NULL);
                         if (d->penyakit_terdiagnosis[0] == '\0') {
-                            printf("\n%s tidak terdiagnosis penyakit apapun!\n", users->data[i].username);
+                            printKuningBold(users->data[i].username); printBold(" tidak terdiagnosis penyakit apapun!\n");
                         } else {
-                            printf("\n%s terdiagnosa penyakit %s!\n", users->data[i].username, d->penyakit_terdiagnosis);
+                            printKuningBold(users->data[i].username); printBold(" terdiagnosa penyakit "); printKuningBold(d->penyakit_terdiagnosis);
                             if (strcmp(users->data[i].username, pasien_aktif.nama) == 0) {
                                 strcpy(pasien_aktif.penyakit, d->penyakit_terdiagnosis);
                                 pasien_aktif.sudah_diagnosis = 1;
@@ -209,7 +209,7 @@ void menu_pasien(User *user_login, DiagnosaList *diagnosaList, UserList *users, 
                             }
                         }
                     } else {
-                        printf("Kamu sudah didiagnosis sebelumnya.\n");
+                        printBold("Kamu sudah didiagnosis sebelumnya.\n");
                     }
                     break;
                 }
@@ -249,8 +249,14 @@ void menu_pasien(User *user_login, DiagnosaList *diagnosaList, UserList *users, 
             break;
         }
 
+        else if (strcmp(input, "EXIT") == 0) {
+            printMerah("\n[!] Command "); printCyanBold("EXIT"); printMerah(" hanya dapat dilakukan jika sudah logout!\n");
+            printMerah("    Silakan "); printCyanBold("LOGOUT"); printMerah(" terlebih dahulu.\n");
+        }
+
         else {
-            printMerah("\nPerintah tidak dikenali. Ketik HELP untuk melihat daftar perintah.\n");
+            printMerah("\n[!] Perintah tidak dikenali. Ketik ");
+            printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }
 }

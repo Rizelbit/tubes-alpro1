@@ -392,3 +392,4 @@ void lihat_antrian_pasien(UserList *user_list, Denah *denah, int pasien_id) {
         printf(".\n");
     }
 }
+

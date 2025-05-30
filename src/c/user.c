@@ -4,6 +4,7 @@
 
 #include "header/user.h"
 #include "header/diagnosis.h"
+#include "header/ui.h"
 
 void CreateUserList(UserList *list){
     list->size = 0;
@@ -48,7 +49,7 @@ void ParseLine(char *line, User *user){
 void load_users(UserList *list, const char *filename){
     FILE *file = fopen(filename, "r");
     if (!file){
-        printf("Error: Tidak bisa membuka file %s\n", filename);
+        printMerah("[!] Error: Tidak bisa membuka file "); printKuningBold(filename); printf("\n");
         exit(1);
     }
 
@@ -69,7 +70,7 @@ void load_users(UserList *list, const char *filename){
 void save_users(UserList *list, const char *filename){
     FILE *file = fopen(filename, "w");
     if (!file){
-        printf("Gagal menyimpan data ke file: %s\n", filename);
+        printMerah("[!] Gagal menyimpan data ke file:  "); printKuningBold(filename); printf("\n");
         return;
     }
 

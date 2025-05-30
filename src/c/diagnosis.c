@@ -248,6 +248,6 @@ void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, Diag
     printBold("• Trombosit               : "); printf("%d /μL\n", user_pasien->trombosit);
     printBold("───────────────────────────────────────\n");
     printBold("\nSilakan lanjutkan proses pengobatan dengan perintah ");
-    printKuningBold("NGOBATIN");
+    printCyanBold("NGOBATIN");
     printf(".\n");
 }

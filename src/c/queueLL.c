@@ -12,14 +12,16 @@ int isEmptyLL(const QueueLL *q) {
     return (q->length == 0);
 }
 
-void enqueueLL(QueueLL *q, User p){
+void enqueueLL(QueueLL *q, User p) {
+    if (p.id <= 0 || strlen(p.username) == 0) return;
+
     PasienNode *newNode = (PasienNode *)malloc(sizeof(PasienNode));
     newNode->pasien = p;
     newNode->next = NULL;
 
-    if (q->tail == NULL){
+    if (q->tail == NULL) {
         q->head = q->tail = newNode;
-    } else{
+    } else {
         q->tail->next = newNode;
         q->tail = newNode;
     }
