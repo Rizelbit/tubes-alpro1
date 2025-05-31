@@ -9,6 +9,16 @@
 #include "header/ui.h"
 
 void daftar_checkup(User *pasien, Denah *denah) {
+    // nih fix: validasi awal pasien udah di antrian (udah check up) or ga
+    for (int i = 0; i < denah->baris; i++) {
+        for (int j = 0; j < denah->kolom; j++) {
+            Ruangan *r = &denah->matrix[i][j];
+            if (r->is_terisi && isInQueueLL(&r->antrian, pasien->id)) {
+                printMerah("\n[!] Anda sudah berada dalam antrian di salah satu ruangan. Silakan tunggu giliran Anda sebelum mendaftar lagi.\n");
+                return;
+            }
+        }
+    }
     printBold("\nSilakan isi data kesehatan Anda!\n");
     printBold("\n📝 FORMULIR DAFTAR CHECK-UP\n");
     printCyanBold("• Suhu tubuh (°C)                : "); scanf("%f", &pasien->suhu_tubuh);
@@ -65,14 +75,9 @@ void daftar_checkup(User *pasien, Denah *denah) {
             Ruangan *r = &denah->matrix[i][j];
             if (r->is_terisi) {
                 if (idx == pilihan) {
-                    if (isInQueueLL(&r->antrian, pasien->id)) {
-                        printMerah("\n[!] Anda sudah berada dalam antrian ruangan tersebut.\n");
-                        return;
-                    }
-
                     enqueueLL(&r->antrian, *pasien);
 
-                    printBold("\n✅ Pendaftaran check-up berhasil!\n");
+                    printBold("\n☑️  Pendaftaran check-up berhasil!\n");
 
                     printBold("\n🩺  CHECK-UP CARD\n");
                     printBold("───────────────────────────────────────\n");
