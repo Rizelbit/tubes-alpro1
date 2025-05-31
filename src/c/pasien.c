@@ -116,12 +116,12 @@ void fitur_minum_obat(User *pasien_login, DiagnosaList *diag_list, MapPenyakit *
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
 
     if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
-        printMerah("[!] Anda belum memiliki diagnosis penyakit atau resep obat.\n");
+        printMerah("\n[!] Anda belum memiliki diagnosis penyakit atau resep obat.\n");
         return;
     }
 
     if (dp->jumlah_resep == 0) {
-        printMerah("[!] Anda belum memiliki resep obat dari dokter.\n");
+        printMerah("\n[!] Anda belum memiliki resep obat dari dokter.\n");
         printBold("Silakan minta dokter untuk perintah "); printKuningBold("NGOBATIN"); printf(".\n");
         return;
     }
@@ -224,12 +224,17 @@ void fitur_minum_penawar(User *pasien_login, DiagnosaList *diag_list) {
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
 
     if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
-        printMerah("[!] Anda belum memiliki diagnosis penyakit.\n");
+        printMerah("\n[!] Anda belum memiliki diagnosis penyakit.\n");
+        return;
+    }
+    // fix: cek validasi udh diobatin belum
+    if (dp->jumlah_resep == 0) {
+        printMerah("\n[!] Anda belum diberikan obat oleh dokter.\n");
         return;
     }
 
     if (dp->jumlah_diminu == 0) {
-        printMerah("[!] Perutmu kosong nih! Belum ada obat yang diminum.\n");
+        printMerah("\n[!] Perutmu kosong nih! Belum ada obat yang diminum.\n");
         return;
     }
 
@@ -242,9 +247,9 @@ void fitur_minum_penawar(User *pasien_login, DiagnosaList *diag_list) {
     remove_nonprintable(obat_keluar);
     dp->jumlah_diminu--;
 
-
     printBold("\nHUWEKKKKKK 🤢🤮\n");
     printBold("Obat berhasil dikeluarkan.\n");
+
     printBold("\n💊  OBAT DIBATALKAN\n");
     printBold("───────────────────────────────────────\n");
     printBold("👤 Pasien     : "); printKuningBold(pasien_login->username); printf("\n");
@@ -252,6 +257,7 @@ void fitur_minum_penawar(User *pasien_login, DiagnosaList *diag_list) {
     printBold("🧪 Obat OUT   : "); printKuningBold(obat_keluar); printf("\n");
 
     printBold("\n📋 STATUS OBAT PASIEN\n");
+
     int jumlah_belum = 0;
     printBold("Obat yang belum diminum:\n");
     for (int i = 0; i < dp->jumlah_resep; i++) {
