@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
         char folderPath[256];
         sprintf(folderPath, "data/%s", argv[1]);
         if (!folderExists(folderPath)) {
-            printf("Folder \"%s\" tidak ditemukan.\n", argv[1]);
+            printf("\nFolder \"%s\" tidak ditemukan.\n", argv[1]);
             return 1;
         }
         sprintf(filename, "data/%s/user.csv", argv[1]);
@@ -40,7 +40,7 @@ int main(int argc, char *argv[]) {
         strcpy(filename, "file/user.csv");
         strcpy(configname, "file/config.txt");
     } else {
-        printf("Penggunaan salah!\nUsage: ./main [nama_folder]\n");
+        printMerah("\n[!] Penggunaan salah!\nUsage: ./main [nama_folder]\n");
         return 1;
     }
 
@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
     PenyakitList penyakitList;
     CreatePenyakitList(&penyakitList);
     if (!parsePenyakitCSV(&penyakitList, "file/penyakit.csv")) {
-        printf("Gagal memuat data penyakit!\n");
+        printMerah("\n[!] Gagal memuat data penyakit!\n");
     }
     for (int i = 0; i < users.size; i++) {
         addDiagnosaPasien(&diagnosaList, users.data[i].id);
@@ -100,7 +100,7 @@ int main(int argc, char *argv[]) {
             }
         } else if (strcmp(input, "REGISTER") == 0) {
             int result = Register(&users, filename, &usernameSet);
-            if (result == 0) printf("Silahkan menggunakan username lain.\n");
+            if (result == 0) printMerah("\n[!] Silahkan menggunakan username lain.\n");
         } else if (strcmp(input, "HELP") == 0) {
             started_help();
         } else if (strcmp(input, "LUPA_PASSWORD") == 0) {
@@ -110,7 +110,7 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(input, "SAVE") == 0) {
             SAVE(&users, &denah_rs);
         } else {
-            printMerah("[!] Perintah tidak dikenali. Ketik ");
+            printMerah("\n[!] Perintah tidak dikenali. Ketik ");
             printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }

@@ -376,7 +376,7 @@ void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user
         ruangan_pasien->pasien[ruangan_pasien->jumlah_pasien++] = next;
 
         printBold("\nPasien "); printKuningBold(next.pasien.username);
-        printBold(" kini dirawat di ruang "); printKuningBold(ruangan_pasien->id); printBold(".\n");
+        printBold(" kini memasuki ruangan "); printKuningBold(ruangan_pasien->id); printBold(".\n");
     }
 }
 
