@@ -156,7 +156,7 @@ void menu_dokter(User *user_login, DiagnosaList *diagnosaList, UserList *users, 
             printMerah("    Silakan "); printCyanBold("LOGOUT"); printMerah(" terlebih dahulu.\n");
         }
         else {
-            printMerah("[!] Perintah tidak dikenali. Ketik ");
+            printMerah("\n[!] Perintah tidak dikenali. Ketik ");
             printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }
@@ -187,7 +187,7 @@ void menu_pasien(User *user_login, DiagnosaList *diagnosaList, UserList *users, 
         }
 
         else if (strcmp(input, "DAFTAR_CHECKUP") == 0) {
-            daftar_checkup(user_login, denah_rs);
+            daftar_checkup(user_login, denah_rs, users); 
             printBold("\nKetik "); printCyanBold("HELP"); printBold(" untuk melihat command list.\n");
         }
 

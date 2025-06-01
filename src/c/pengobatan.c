@@ -368,6 +368,12 @@ void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user
             }
         }
     }
+    if (ruangan_pasien) {
+        User *dokter = get_user_by_id(user_list, ruangan_pasien->dokter.id);
+        if (dokter) {
+            dokter->aura++;
+        }
+    }
 
     // enter pasien antrian ke ruangan
     if (ruangan_pasien && !isEmptyLL(&ruangan_pasien->antrian) && ruangan_pasien->jumlah_pasien < ruangan_pasien->kapasitas) {

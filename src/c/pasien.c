@@ -8,8 +8,8 @@
 #include "header/utils.h"
 #include "header/ui.h"
 
-void daftar_checkup(User *pasien, Denah *denah) {
-    // fix : tambah validasi untuk pasien sudah berada di dalam ruangan
+void daftar_checkup(User *pasien, Denah *denah, UserList *user_list) {
+    // Validasi: sudah berada di ruangan atau antrian
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
@@ -28,6 +28,7 @@ void daftar_checkup(User *pasien, Denah *denah) {
         }
     }
 
+    // Input data kesehatan
     printBold("\nSilakan isi data kesehatan Anda!\n");
     printBold("\n📝 FORMULIR DAFTAR CHECK-UP\n");
     printCyanBold("• Suhu tubuh (°C)                : "); scanf("%f", &pasien->suhu_tubuh);
@@ -41,7 +42,9 @@ void daftar_checkup(User *pasien, Denah *denah) {
     printCyanBold("• Kolesterol total (mg/dL)       : "); scanf("%d", &pasien->kadar_kolesterol);
     printCyanBold("• LDL Kolesterol (mg/dL)         : "); scanf("%d", &pasien->kadar_kolesterol_ldl);
     printCyanBold("• Trombosit (/µL)                : "); scanf("%d", &pasien->trombosit);
+    while ((getchar()) != '\n'); // flush newline
 
+    // Cek jumlah ruangan
     int jumlah_ruangan_terisi = 0;
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
@@ -54,6 +57,7 @@ void daftar_checkup(User *pasien, Denah *denah) {
         return;
     }
 
+    // Tampilkan daftar ruangan & dokter
     printBold("\nDaftar Dokter yang Tersedia:\n");
     int idx = 1;
     for (int i = 0; i < denah->baris; i++) {
@@ -62,12 +66,20 @@ void daftar_checkup(User *pasien, Denah *denah) {
             if (r->is_terisi) {
                 printf(" [%d] Ruangan ", idx); printKuningBold(r->id);
                 printBold(" - Dokter: "); printKuningBold(r->dokter.nama);
-                printBold(" (Antrian: "); printf("%d", lengthQueueLL(&r->antrian)); printBold(" orang)\n");
+                printBold(" (Antrian: "); printf("%d", lengthQueueLL(&r->antrian));
+                printBold(" orang) - Aura: ");
+                User *dok = get_user_by_id(user_list, r->dokter.id);
+                if (dok != NULL) {
+                    printf("%d\n", dok->aura);
+                } else {
+                    printf("-\n");
+                }
                 idx++;
             }
         }
     }
 
+    // Input pilihan ruangan
     int pilihan;
     printBold("\n>>> Pilih nomor ruangan (1–"); printf("%d", jumlah_ruangan_terisi); printBold("): ");
     scanf("%d", &pilihan);
@@ -78,13 +90,14 @@ void daftar_checkup(User *pasien, Denah *denah) {
         return;
     }
 
+    // Proses masuk ruangan atau antri
     idx = 1;
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
             if (r->is_terisi) {
                 if (idx == pilihan) {
-                    if (r->jumlah_pasien < r->kapasitas) {
+                    if (r->jumlah_pasien < r->kapasitas && isEmptyLL(&r->antrian)) {
                         r->pasien[r->jumlah_pasien++].pasien = *pasien;
                         printBold("\n☑️  Anda langsung masuk ke dalam ruangan untuk check-up!\n");
                     } else {
@@ -112,8 +125,13 @@ void daftar_checkup(User *pasien, Denah *denah) {
                     printBold("• Trombosit               : "); printf("%d /µL\n", pasien->trombosit);
 
                     printBold("\n📌 Posisi Antrian Anda: ");
-                    char posisi[10]; sprintf(posisi, "%d", lengthQueueLL(&r->antrian));
-                    printKuningBold(posisi); printf("\n");
+                    if (r->jumlah_pasien > 0 && r->pasien[r->jumlah_pasien - 1].pasien.id == pasien->id) {
+                        printKuningBold("Sedang dalam pemeriksaan\n");
+                    } else {
+                        char posisi[10]; sprintf(posisi, "%d", lengthQueueLL(&r->antrian));
+                        printKuningBold(posisi); printf("\n");
+                    }
+
                     printBold("───────────────────────────────────────\n");
 
                     return;
