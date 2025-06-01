@@ -84,10 +84,13 @@ void daftar_checkup(User *pasien, Denah *denah) {
             Ruangan *r = &denah->matrix[i][j];
             if (r->is_terisi) {
                 if (idx == pilihan) {
-                    enqueueLL(&r->antrian, *pasien);
-
-                    printBold("\n☑️  Pendaftaran check-up berhasil!\n");
-
+                    if (r->jumlah_pasien < r->kapasitas) {
+                        r->pasien[r->jumlah_pasien++].pasien = *pasien;
+                        printBold("\n☑️  Anda langsung masuk ke dalam ruangan untuk check-up!\n");
+                    } else {
+                        enqueueLL(&r->antrian, *pasien);
+                        printBold("\n☑️  Pendaftaran check-up berhasil! Anda masuk ke dalam antrian.\n");
+                    }
                     printBold("\n🩺  CHECK-UP CARD\n");
                     printBold("───────────────────────────────────────\n");
                     printBold("👤 Nama     : "); printKuningBold(pasien->username); printf("\n");

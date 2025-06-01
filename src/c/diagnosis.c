@@ -143,8 +143,11 @@ bool cek_kondisi_pasien_terpenuhi(Penyakit *p, User *pasien) {
 
 // Fungsi utama diagnosa pasien 
 void diagnosis_pasien(User *pasien, DiagnosaPasien *diagnosa, PenyakitList *list) {
+    // (moved up)
+    if (!list) return;  // proteksi: list penyakit null
+
     // Reset diagnosa dulu
-    diagnosa->penyakit_terdiagnosis[0] = '\0';
+    // (moved up)
 
     for (int i = 0; i < list->size; i++) {
         if (cek_kondisi_pasien_terpenuhi(&list->data[i], pasien)) {
