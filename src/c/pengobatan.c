@@ -121,7 +121,7 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     // Load obat.csv
     FILE *fobat = fopen(obat_csv, "r");
     if (!fobat) {
-        printf("Gagal buka file %s\n", obat_csv);
+        printMerah("[!] Gagak buka file "); printKuningBold(obat_csv); printf(".\n");
         return;
     }
 
@@ -148,7 +148,7 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     // Load penyakit.csv
     FILE *fpenyakit = fopen(penyakit_csv, "r");
     if (!fpenyakit) {
-        printf("Gagal buka file %s\n", penyakit_csv);
+        printMerah("[!] Gagal buka file "); printKuningBold(penyakit_csv); printf(".\n");
         free_obat_map(&obat_map);
         return;
     }
@@ -175,7 +175,7 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     // Load obat_penyakit.csv
     FILE *fop = fopen(obat_penyakit_csv, "r");
     if (!fop) {
-        printf("Gagal buka file %s\n", obat_penyakit_csv);
+        printMerah("[!] Gagal buka file "); printKuningBold(obat_penyakit_csv); printMerah(".\n");
         free_obat_map(&obat_map);
         free_map_penyakit(map);
         return;
@@ -225,7 +225,7 @@ static int validasi_urutan_obat(DiagnosaPasien *dp) {
 }
 
 void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user_list, Denah *denah_param) {
-    printBold("Sedang dilakukan pengecekan oleh dokter...\n\n");
+    printBold("\nSedang dilakukan pengecekan oleh dokter...\n\n");
 
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
 
@@ -368,6 +368,12 @@ void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user
             }
         }
     }
+    if (ruangan_pasien) {
+        User *dokter = get_user_by_id(user_list, ruangan_pasien->dokter.id);
+        if (dokter) {
+            dokter->aura++;
+        }
+    }
 
     // enter pasien antrian ke ruangan
     if (ruangan_pasien && !isEmptyLL(&ruangan_pasien->antrian) && ruangan_pasien->jumlah_pasien < ruangan_pasien->kapasitas) {
@@ -376,7 +382,7 @@ void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user
         ruangan_pasien->pasien[ruangan_pasien->jumlah_pasien++] = next;
 
         printBold("\nPasien "); printKuningBold(next.pasien.username);
-        printBold(" kini dirawat di ruang "); printKuningBold(ruangan_pasien->id); printBold(".\n");
+        printBold(" kini memasuki ruangan "); printKuningBold(ruangan_pasien->id); printBold(".\n");
     }
 }
 

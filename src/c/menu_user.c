@@ -7,22 +7,27 @@
 
 void lihat_user(UserList *list, const char *filterRole) {
     char buffer[64];
-    int byName = 0, ascending = 1;
+    int sort_by = 0, ascending = 1;
 
     printBold("Urutkan berdasarkan?\n");
     printBold("1. ID\n");
     printBold("2. Nama\n");
+    if (strcmp(filterRole, "Dokter") == 0) printBold("3. Aura\n"); // Khusus dokter
     printCyanBold(">>> Pilihan: ");
     if (!fgets(buffer, sizeof(buffer), stdin)) return;
-    int by = atoi(buffer);
+    sort_by = atoi(buffer);
 
-    while (by != 1 && by != 2) {
+    while (
+    (strcmp(filterRole, "Dokter") == 0 && (sort_by < 1 || sort_by > 3)) ||
+    (strcmp(filterRole, "Dokter") != 0 && (sort_by < 1 || sort_by > 2)))
+    {
         printMerah("[!] Input tidak valid, silakan masukkan ulang!\n\n");
-        printBold("Urutkan berdasarkan?\n1. ID\n2. Nama\n>>> Pilihan: ");
+        printBold("Urutkan berdasarkan?\n1. ID\n2. Nama\n");
+        if (strcmp(filterRole, "Dokter") == 0) printBold("3. Aura\n");
+        printCyanBold(">>> Pilihan: ");
         if (!fgets(buffer, sizeof(buffer), stdin)) return;
-        by = atoi(buffer);
+        sort_by = atoi(buffer);
     }
-    if (by == 2) byName = 1;
 
     printBold("Urutan sort?\n");
     printBold("1. ASC (A-Z/kecil ke besar)\n");
@@ -33,12 +38,14 @@ void lihat_user(UserList *list, const char *filterRole) {
 
     while (order != 1 && order != 2) {
         printMerah("[!] Input tidak valid, silakan masukkan ulang!\n\n");
-        printBold("Urutan sort?\n1. ASC (A-Z)\n2. DESC (Z-A)\n>>> Pilihan: ");
+        printBold("Urutan sort?\n1. ASC (A-Z)\n2. DESC (Z-A)\n");
+        printCyanBold(">>> Pilihan: ");
         if (!fgets(buffer, sizeof(buffer), stdin)) return;
         order = atoi(buffer);
     }
     ascending = (order == 1);
 
+    // Filter user sesuai role
     User filtered[MAX_USERS];
     int count = 0;
     for (int i = 0; i < list->size; i++) {
@@ -47,24 +54,33 @@ void lihat_user(UserList *list, const char *filterRole) {
         }
     }
 
-    if (byName) {
-        sort_by_name(filtered, count, ascending);
-    } else {
+    // Sorting
+    if (sort_by == 1) {
         sort_by_id(filtered, count, ascending);
+    } else if (sort_by == 2) {
+        sort_by_name(filtered, count, ascending);
+    } else if (sort_by == 3 && strcmp(filterRole, "Dokter") == 0) {
+        for (int i = 0; i < count - 1; i++) {
+            for (int j = i + 1; j < count; j++) {
+                if ((ascending && filtered[i].aura > filtered[j].aura) ||
+                    (!ascending && filtered[i].aura < filtered[j].aura)) {
+                    User temp = filtered[i];
+                    filtered[i] = filtered[j];
+                    filtered[j] = temp;
+                }
+            }
+        }
     }
 
     if (strcmp(filterRole, "Dokter") == 0) {
-        printBold("\n\U0001F9D1‍⚕️ DAFTAR DOKTER\n");
-        printBold("──────────────\n");
-        printBold("ID  | Nama\n");
-        printBold("──────────────\n");
+        printBold("\n🧑‍⚕️ DAFTAR DOKTER\n");
+        printBold("───────────────────────────────\n");
+        printBold("ID  | Nama               | Aura\n");
+        printBold("───────────────────────────────\n");
         for (int i = 0; i < count; i++) {
-            printf("%-3d | ", filtered[i].id);
-            printKuningBold(filtered[i].username);
-            printf("\n");
+            printf("%-3d | %-18s | %d\n", filtered[i].id, filtered[i].username, filtered[i].aura);
         }
     } else if (strcmp(filterRole, "Pasien") == 0) {
-        
         printBold("\n👤 DAFTAR PASIEN\n");
         printBold("────────────────────────────────────\n");
         printBold("ID  | Nama              | Penyakit\n");
@@ -280,62 +296,81 @@ void cariPasien(UserList *user_list) {
 
 void cariDokter(UserList *user_list) {
     char buffer[64];
-    int input = 0;
+    int sort_by = 0;
 
-    printBold("Cari Berdasarkan?\n");
+    printBold("Urutkan berdasarkan?\n");
     printBold("1. ID\n");
     printBold("2. Nama\n");
+    printBold("3. Aura\n");
     printCyanBold(">>> Pilihan: ");
     if (!fgets(buffer, sizeof(buffer), stdin)) return;
     buffer[strcspn(buffer, "\n")] = '\0';
-    input = atoi(buffer);
+    sort_by = atoi(buffer);
 
-    if (input == 1) {
-        printCyanBold("\n>>> Masukkan nomor ID dokter: ");
-        if (!fgets(buffer, sizeof(buffer), stdin)) return;
-        int id = atoi(buffer);
-
-        for (int i = 0; i < user_list->size; i++) {
-            if (user_list->data[i].id == id && strcmp(user_list->data[i].role, "Dokter") == 0) {
-                printBold("ID  | Nama\n");
-                printBold("──────────────\n");
-                printf("%-3d | ", user_list->data[i].id);
-                printKuningBold(user_list->data[i].username);
-                printf("\n");
-                return;
-            }
-        }
-        printMerah("[!] Dokter dengan ID ");
-        printf("%s", buffer);
-        printMerah(" tidak ditemukan!\n");
-
-    } else if (input == 2) {
-        printCyanBold("\n>>> Masukkan nama dokter: ");
+    while (sort_by != 1 && sort_by != 2 && sort_by != 3) {
+        printMerah("[!] Input tidak valid!\n");
+        printCyanBold(">>> Pilihan: ");
         if (!fgets(buffer, sizeof(buffer), stdin)) return;
         buffer[strcspn(buffer, "\n")] = '\0';
+        sort_by = atoi(buffer);
+    }
 
-        int found = 0;
-        printBold("ID  | Nama\n");
-        printBold("──────────────\n");
+    printBold("\nUrutan sort?\n");
+    printBold("1. ASC (A-Z / terkecil dahulu)\n");
+    printBold("2. DESC (Z-A / terbesar dahulu)\n");
+    printCyanBold(">>> Pilihan: ");
+    if (!fgets(buffer, sizeof(buffer), stdin)) return;
+    buffer[strcspn(buffer, "\n")] = '\0';
+    int sort_order = atoi(buffer);
 
-        for (int i = 0; i < user_list->size; i++) {
-            if (check_case(user_list->data[i].username, buffer) &&
-                strcmp(user_list->data[i].role, "Dokter") == 0) {
-                printf("%-3d | ", user_list->data[i].id);
-                printKuningBold(user_list->data[i].username);
-                printf("\n");
-                found = 1;
+    while (sort_order != 1 && sort_order != 2) {
+        printMerah("[!] Input tidak valid!\n");
+        printCyanBold(">>> Pilihan: ");
+        if (!fgets(buffer, sizeof(buffer), stdin)) return;
+        buffer[strcspn(buffer, "\n")] = '\0';
+        sort_order = atoi(buffer);
+    }
+
+    // Filter dokter
+    User dokter[100];
+    int count = 0;
+    for (int i = 0; i < user_list->size; i++) {
+        if (strcmp(user_list->data[i].role, "Dokter") == 0) {
+            dokter[count++] = user_list->data[i];
+        }
+    }
+
+    // Sorting
+    for (int i = 0; i < count - 1; i++) {
+        for (int j = i + 1; j < count; j++) {
+            int cmp = 0;
+            if (sort_by == 1) { // ID
+                cmp = dokter[i].id - dokter[j].id;
+            } else if (sort_by == 2) { // Nama
+                cmp = strcmp(dokter[i].username, dokter[j].username);
+            } else if (sort_by == 3) { // Aura
+                cmp = dokter[i].aura - dokter[j].aura;
+            }
+
+            if ((sort_order == 1 && cmp > 0) || (sort_order == 2 && cmp < 0)) {
+                User temp = dokter[i];
+                dokter[i] = dokter[j];
+                dokter[j] = temp;
             }
         }
+    }
 
-        if (!found) {
-            printMerah("[!] Dokter dengan nama ");
-            printKuningBold(buffer);
-            printMerah(" tidak ditemukan!\n");
-        }
+    // Output
+    printBold("\nMenampilkan dokter dengan ");
+    if (sort_by == 1) printBold("ID ");
+    else if (sort_by == 2) printBold("Nama ");
+    else printBold("Aura ");
+    printBold(sort_order == 1 ? "terurut ASCENDING...\n" : "terurut DESCENDING...\n");
 
-    } else {
-        printMerah("[!] Pilihan tidak valid!\n");
+    printBold("ID  | Nama               | Aura\n");
+    printBold("────────────────────────────────\n");
+    for (int i = 0; i < count; i++) {
+        printf("%-3d | %-18s | %d\n", dokter[i].id, dokter[i].username, dokter[i].aura);
     }
 }
 
@@ -392,3 +427,4 @@ void lihat_antrian_pasien(UserList *user_list, Denah *denah, int pasien_id) {
         printf(".\n");
     }
 }
+

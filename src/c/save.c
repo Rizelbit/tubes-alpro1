@@ -5,6 +5,7 @@
 #include "header/user.h"
 #include "header/denah.h"
 #include "header/utils.h"  // misal butuh folderExists()
+#include "header/ui.h"
 
 void saveAllData(char *folderName, UserList *list,Denah *denah) {
     char path[256];
@@ -24,13 +25,13 @@ void SAVE(UserList *list,Denah *denah) {
 
     
     char folderName[100];
-    printf("Masukkan nama folder: ");
+    printCyanBold("Masukkan nama folder: ");
     scanf("%s", folderName);
 
     char dataFolder[] = "data";
     char fullPath[150];
     sprintf(fullPath, "data/%s", folderName);
-    printf("Saving...\n");
+    printBold("Saving...\n");
 
     int result1 = folderExists(dataFolder);
 

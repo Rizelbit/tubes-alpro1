@@ -143,8 +143,11 @@ bool cek_kondisi_pasien_terpenuhi(Penyakit *p, User *pasien) {
 
 // Fungsi utama diagnosa pasien 
 void diagnosis_pasien(User *pasien, DiagnosaPasien *diagnosa, PenyakitList *list) {
+    // (moved up)
+    if (!list) return;  // proteksi: list penyakit null
+
     // Reset diagnosa dulu
-    diagnosa->penyakit_terdiagnosis[0] = '\0';
+    // (moved up)
 
     for (int i = 0; i < list->size; i++) {
         if (cek_kondisi_pasien_terpenuhi(&list->data[i], pasien)) {
@@ -248,6 +251,6 @@ void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, Diag
     printBold("• Trombosit               : "); printf("%d /μL\n", user_pasien->trombosit);
     printBold("───────────────────────────────────────\n");
     printBold("\nSilakan lanjutkan proses pengobatan dengan perintah ");
-    printKuningBold("NGOBATIN");
+    printCyanBold("NGOBATIN");
     printf(".\n");
 }

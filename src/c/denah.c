@@ -5,7 +5,7 @@
 #include "header/denah.h"
 #include "header/utils.h"
 #include "header/queueLL.h"
-
+#include "header/ui.h"
 #define MAX_PASIEN 10
 
 int KAPASITAS_RUANGAN = 0;
@@ -13,61 +13,60 @@ int KAPASITAS_ANTRIAN = 0;
 
 void save_config(const char *filename, Denah *denah) {
     FILE *fp = fopen(filename, "w");
-    if (!fp) return;
+    if (!fp) {
+        printMerah("\n[!] Gagal menyimpan file konfigurasi ke ");
+        printKuningBold(filename); printf("\n");
+        return;
+    }
 
+    // Tulis ukuran denah dan kapasitas global
     fprintf(fp, "%d %d\n", denah->baris, denah->kolom);
     fprintf(fp, "%d %d\n", KAPASITAS_RUANGAN, KAPASITAS_ANTRIAN);
 
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
-            if (!r->is_terisi) {
-                fprintf(fp, "0\n");
-                continue;
-            }
-            fprintf(fp, "%d", r->dokter.id);
+
+            // Tulis ID dokter (0 jika kosong)
+            fprintf(fp, "%d", r->is_terisi ? r->dokter.id : 0);
+
+            // Tulis ID pasien dalam ruangan
             for (int k = 0; k < r->jumlah_pasien; k++) {
-                fprintf(fp, " %d", r->pasien[k].pasien.id);
+                if (r->pasien[k].pasien.id > 0 && strlen(r->pasien[k].pasien.username) > 0) {
+                    fprintf(fp, " %d", r->pasien[k].pasien.id);
+                }
             }
-            PasienNode *curr = r->antrian.head;
+
+            // Tulis ID pasien dalam antrian
+            const PasienNode *curr = r->antrian.head;
             while (curr) {
-                fprintf(fp, " %d", curr->pasien.id);
+                if (curr->pasien.id > 0 && strlen(curr->pasien.username) > 0) {
+                    fprintf(fp, " %d", curr->pasien.id);
+                }
                 curr = curr->next;
             }
+
             fprintf(fp, "\n");
         }
     }
+
     fclose(fp);
+    printBold("\n☑️  Konfigurasi berhasil disimpan ke file ");
+    printKuningBold(filename); printf("\n");
 }
 
 void load_config(const char *filename, Denah *denah, UserList *users) {
     FILE *fp = fopen(filename, "r");
     if (!fp) {
-        printf("Gagal membuka file konfigurasi %s\n", filename);
-        denah->baris = 2;
-        denah->kolom = 3;
-        KAPASITAS_RUANGAN = 3;
-        KAPASITAS_ANTRIAN = 4;
-        for (int i = 0; i < denah->baris; i++) {
-            for (int j = 0; j < denah->kolom; j++) {
-                Ruangan *r = &denah->matrix[i][j];
-                sprintf(r->id, "%c%d", 'A' + i, j + 1);
-                r->is_terisi = false;
-                r->dokter.id = 0;
-                r->dokter.nama[0] = '\0';
-                r->jumlah_pasien = 0;
-                r->kapasitas = KAPASITAS_RUANGAN;
-                initQueueLL(&r->antrian);
-            }
-        }
+        printMerah("\n[!] Gagal membuka file konfigurasi ");
+        printKuningBold(filename); printf("\n");
         return;
     }
 
     char line[256];
-
     if (!fgets(line, sizeof(line), fp)) {
         fclose(fp);
-        printf("Format file konfigurasi tidak valid\n");
+        printMerah("\n[!] Format file konfigurasi tidak valid\n");
         return;
     }
 
@@ -79,22 +78,21 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
 
     if (!fgets(line, sizeof(line), fp)) {
         fclose(fp);
-        printf("Format kapasitas tidak valid\n");
+        printMerah("\n[!] Format kapasitas tidak valid\n");
         return;
     }
-    
+
     ptr = line;
     KAPASITAS_RUANGAN = atoi(ptr);
     while (*ptr && !isspace(*ptr)) ptr++;
     while (*ptr && isspace(*ptr)) ptr++;
     KAPASITAS_ANTRIAN = atoi(ptr);
 
+    // Inisialisasi ruangan awal
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
-
             sprintf(r->id, "%c%d", 'A' + i, j + 1);
-            
             r->is_terisi = false;
             r->dokter.id = 0;
             r->dokter.nama[0] = '\0';
@@ -104,11 +102,12 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
         }
     }
 
+    // Load data ruangan
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             if (!fgets(line, sizeof(line), fp)) {
                 fclose(fp);
-                printf("Data ruangan tidak lengkap\n");
+                printMerah("\n[!] Data ruangan tidak lengkap\n");
                 return;
             }
 
@@ -116,7 +115,7 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
             ptr = line;
 
             int dokter_id = atoi(ptr);
-            if (dokter_id != 0) {
+            if (dokter_id > 0) {
                 User *dokter = get_user_by_id(users, dokter_id);
                 if (dokter && strcmp(dokter->role, "Dokter") == 0) {
                     r->is_terisi = true;
@@ -125,15 +124,18 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
                 }
             }
 
+            // Skip ke pasien
             while (*ptr && !isspace(*ptr)) ptr++;
             while (*ptr && isspace(*ptr)) ptr++;
-            
+
             while (*ptr && *ptr != '\n') {
                 int pasien_id = atoi(ptr);
-                if (pasien_id == 0) break;
-                
+                if (pasien_id <= 0) break;
+
                 User *pasien = get_user_by_id(users, pasien_id);
-                if (pasien && strcmp(pasien->role, "Pasien") == 0) {
+                if (pasien && strcmp(pasien->role, "Pasien") == 0 &&
+                    pasien->id > 0 && strlen(pasien->username) > 0) {
+                    
                     if (r->is_terisi && r->jumlah_pasien < r->kapasitas) {
                         r->pasien[r->jumlah_pasien].pasien = *pasien;
                         r->jumlah_pasien++;
@@ -141,24 +143,27 @@ void load_config(const char *filename, Denah *denah, UserList *users) {
                         enqueueLL(&r->antrian, *pasien);
                     }
                 }
-                
+
                 while (*ptr && !isspace(*ptr)) ptr++;
                 while (*ptr && isspace(*ptr)) ptr++;
             }
         }
     }
 
+    // Isi slot kosong dari antrian
     for (int i = 0; i < denah->baris; i++) {
         for (int j = 0; j < denah->kolom; j++) {
             Ruangan *r = &denah->matrix[i][j];
             while (r->jumlah_pasien < r->kapasitas && !isEmptyLL(&r->antrian)) {
                 PasienNode p;
                 dequeue(&r->antrian, &p);
-                r->pasien[r->jumlah_pasien++] = p;
+                if (p.pasien.id > 0 && strlen(p.pasien.username) > 0) {
+                    r->pasien[r->jumlah_pasien++] = p;
+                }
             }
         }
     }
-    
+
     fclose(fp);
 }
 
@@ -218,7 +223,7 @@ void tampilkan_detail_ruangan(const Denah *denah, const char *id_ruangan) {
     }
 
     if (!r) {
-        printf("\nRuangan %s tidak ditemukan!\n", id_ruangan);
+        printMerah("\n[!] Ruangan "); printKuningBold(id_ruangan); printMerah(" tidak ditemukan!\n");
         return;
     }
 
@@ -256,7 +261,6 @@ void tampilkan_detail_ruangan(const Denah *denah, const char *id_ruangan) {
 }
 
 void lihat_semua_antrian(const Denah *denah) {
-    printf("\n=== DAFTAR ANTRIAN PASIEN ===\n\n");
     int total_pasien = 0;
     int total_antrian = 0;
     bool ada_ruangan_terisi = false;
@@ -302,10 +306,10 @@ void lihat_semua_antrian(const Denah *denah) {
     }
 
     if (!ada_ruangan_terisi) {
-        printf("Tidak ada ruangan yang terisi dokter\n");
+        printMerah("[!] Tidak ada ruangan yang terisi dokter\n");
     } else {
-        printf("Total pasien dalam perawatan: %d\n", total_pasien);
-        printf("Total pasien dalam antrian  : %d\n", total_antrian);
+        printBold("Total pasien dalam perawatan: "); printf("%d\n",total_pasien);
+        printBold("Total pasien dalam antrian  : "); printf("%d\n",total_antrian);
     }
 }
 
@@ -318,10 +322,8 @@ void free_denah(Denah *denah) {
 }
 
 void ubah_denah(Denah *denah_param, UserList *user_list, int new_baris, int new_kolom) {
-    printf("\n=== UBAH DENAH ===\n");
-
     if (new_baris <= 0 || new_kolom <= 0 || new_baris > MAX_BARIS || new_kolom > MAX_KOLOM) {
-        printf("Ukuran denah tidak valid (baris dan kolom harus > 0 dan <= %d).\n", MAX_BARIS);
+        printMerah("\n[!] Ukuran denah tidak valid. Baris dan kolom harus > 0 dan <= "); printf("%d\n", MAX_BARIS);
         return;
     }
 
@@ -330,18 +332,21 @@ void ubah_denah(Denah *denah_param, UserList *user_list, int new_baris, int new_
             Ruangan *r = &denah_param->matrix[i][j];
             if ((i >= new_baris || j >= new_kolom)) {
                 if (r->is_terisi) {
-                    printf("Tidak dapat mengubah ukuran denah. Ruangan %s masih ditempati oleh Dokter %s.\n", r->id, r->dokter.nama);
-                    printf("Silakan pindahkan dokter terlebih dahulu.\n");
+                    printMerah("[!] Tidak dapat mengubah denah. Ruangan "); printKuningBold(r->id); printMerah(" masih ditempati oleh ");
+                    printKuningBold("Dokter "); printKuningBold(r->dokter.nama); printf("\n");
+                    printBold("Silakan pindahkan dokter terlebih dahulu.\n");
                     return;
                 }
                 if (r->jumlah_pasien > 0) {
-                    printf("Tidak dapat mengubah ukuran denah. Ruangan %s masih memiliki pasien dalam perawatan.\n", r->id);
-                    printf("Silakan kosongkan ruangan terlebih dahulu.\n");
+                    printMerah("Tidak dapat mengubah ukuran denah. Ruangan %s \n");
+                    printKuningBold(r->id); printMerah(" masih memiliki pasien dalam perawatan.\n");
+                    printBold("Silakan kosongkan ruangan terlebih dahulu.\n");
                     return;
                 }
                 if (!isEmptyLL(&r->antrian)) {
-                    printf("Tidak dapat mengubah ukuran denah. Ruangan %s masih memiliki pasien dalam antrian.\n", r->id);
-                    printf("Silakan kosongkan antrian terlebih dahulu.\n");
+                    printMerah("Tidak dapat mengubah ukuran denah. Ruangan \n");
+                    printKuningBold(r->id); printMerah(" masih memiliki pasien dalam antrian.\n");
+                    printBold("Silakan kosongkan antrian terlebih dahulu.\n");
                     return;
                 }
             }
@@ -383,12 +388,11 @@ void ubah_denah(Denah *denah_param, UserList *user_list, int new_baris, int new_
             }
         }
     }
-    printf("Denah rumah sakit berhasil diubah menjadi %d baris dan %d kolom.\n", new_baris, new_kolom);
+    printBold("\n☑️  Denah rumah sakit berhasil diubah menjadi ");
+    printf("%d", new_baris); printBold(" baris dan "); printf("%d", new_kolom); printBold(" kolom.\n");
 }
 
 void pindah_dokter(Denah *denah_param, UserList *user_list, const char *ruangan_asal_id, const char *ruangan_tujuan_id) {
-    printf("\n=== PINDAH DOKTER ===\n");
-
     Ruangan *ruangan_asal = NULL;
     Ruangan *ruangan_tujuan = NULL;
 
@@ -405,21 +409,22 @@ void pindah_dokter(Denah *denah_param, UserList *user_list, const char *ruangan_
     }
 
     if (!ruangan_asal) {
-        printf("Ruangan %s tidak ditemukan!\n", ruangan_asal_id);
+        printMerah("\n[!] Ruangan "); printKuningBold(ruangan_asal_id); printMerah(" tidak ditemukan!\n");
         return;
     }
     if (!ruangan_tujuan) {
-        printf("Ruangan %s tidak ditemukan!\n", ruangan_tujuan_id);
+        printMerah("\n[!] Ruangan "); printKuningBold(ruangan_tujuan_id); printMerah(" tidak ditemukan!\n");
         return;
     }
 
     if (!ruangan_asal->is_terisi) {
-        printf("Pemindahan gagal. Ruangan %s Kosong.\n", ruangan_asal->id);
+        printMerah("[\n!] Pemindahan gagal. Ruangan "); printKuningBold(ruangan_asal->id); printMerah(" kosong.\n");
         return;
     }
 
     if (ruangan_tujuan->is_terisi) {
-        printf("Pemindahan gagal. Ruangan %s Sudah ditempati oleh Dokter %s!\n", ruangan_tujuan->id, ruangan_tujuan->dokter.nama);
+        printMerah("\nPemindahan gagal. Ruangan "); printKuningBold(ruangan_tujuan->id); printMerah(" sudah ditempati oleh ");
+        printKuningBold("Dokter "); printKuningBold(ruangan_tujuan->dokter.nama); printf("\n");
         return;
     }
 
@@ -445,5 +450,6 @@ void pindah_dokter(Denah *denah_param, UserList *user_list, const char *ruangan_
     ruangan_asal->dokter.nama[0] = '\0';
     ruangan_asal->is_terisi = false;
 
-    printf("\nDokter %s berhasil dipindahkan dari ruangan %s ke ruangan %s!\n", ruangan_tujuan->dokter.nama, ruangan_asal->id, ruangan_tujuan->id);
+    printKuningBold("\n☑️  Dokter "); printBiruBold(ruangan_tujuan->dokter.nama); printBold(" berhasil dipindahkan dari ruangan "); printKuningBold(ruangan_asal->id);
+    printBold(" ke ruangan "); printKuningBold(ruangan_tujuan->id); printBold(".\n");
 }

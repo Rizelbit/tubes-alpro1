@@ -25,6 +25,7 @@ typedef struct {
     int kadar_kolesterol;
     int kadar_kolesterol_ldl;
     int trombosit;
+    int aura;
 } User;
 
 /* ADT User List */

@@ -24,7 +24,7 @@ int tambah_dokter(UserList *list, const char *filename, Set *usernameSet);
 void assign_dokter(UserList *user_list, Denah *denah);
 
 /* Fungsi Help */
-void tampilkan_help(User *user_login);
+void started_help();
 
 /* Fungsi Keluar Program */
 void Exit(UserList *list, const char *filename, Denah *denah,const char *configname);

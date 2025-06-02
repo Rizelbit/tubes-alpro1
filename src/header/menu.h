@@ -19,7 +19,7 @@
 #include "header/save.h"
 #include "header/ui.h"
 
-void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs);
+void menu_manager(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs, Set *usernameSet, const char *filename);
 void menu_dokter(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs);
 void menu_pasien(User *user_login, DiagnosaList *diagnosaList, UserList *users, Denah *denah_rs);
 

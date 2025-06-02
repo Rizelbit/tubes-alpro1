@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
         char folderPath[256];
         sprintf(folderPath, "data/%s", argv[1]);
         if (!folderExists(folderPath)) {
-            printf("Folder \"%s\" tidak ditemukan.\n", argv[1]);
+            printf("\nFolder \"%s\" tidak ditemukan.\n", argv[1]);
             return 1;
         }
         sprintf(filename, "data/%s/user.csv", argv[1]);
@@ -40,7 +40,7 @@ int main(int argc, char *argv[]) {
         strcpy(filename, "file/user.csv");
         strcpy(configname, "file/config.txt");
     } else {
-        printf("Penggunaan salah!\nUsage: ./main [nama_folder]\n");
+        printMerah("\n[!] Penggunaan salah!\nUsage: ./main [nama_folder]\n");
         return 1;
     }
 
@@ -58,7 +58,7 @@ int main(int argc, char *argv[]) {
     PenyakitList penyakitList;
     CreatePenyakitList(&penyakitList);
     if (!parsePenyakitCSV(&penyakitList, "file/penyakit.csv")) {
-        printf("Gagal memuat data penyakit!\n");
+        printMerah("\n[!] Gagal memuat data penyakit!\n");
     }
     for (int i = 0; i < users.size; i++) {
         addDiagnosaPasien(&diagnosaList, users.data[i].id);
@@ -79,6 +79,7 @@ int main(int argc, char *argv[]) {
         printCyanBold("  #️⃣  REGISTER        "); printBold("→ Daftarkan akun baru\n");
         printCyanBold("  #️⃣  LUPA_PASSWORD   "); printBold("→ Reset kata sandi\n");
         printCyanBold("  #️⃣  HELP            "); printBold("→ Lihat command list\n");
+        printCyanBold("  #️⃣  SAVE            "); printBold("→ Menyimpan progress\n");
         printCyanBold("  #️⃣  EXIT            "); printBold("→ Keluar dari aplikasi\n");
 
         printCyanBold("\n███▓▒░ ");
@@ -89,7 +90,7 @@ int main(int argc, char *argv[]) {
             user_login = login_ui(&users);
             if (user_login) {
                 if (strcmp(user_login->role, "Manager") == 0) {
-                    menu_manager(user_login, &diagnosaList, &users, &denah_rs);
+                    menu_manager(user_login, &diagnosaList, &users, &denah_rs, &usernameSet, filename);
                 } else if (strcmp(user_login->role, "Dokter") == 0) {
                     menu_dokter(user_login, &diagnosaList, &users, &denah_rs);
                 } else if (strcmp(user_login->role, "Pasien") == 0) {
@@ -99,9 +100,9 @@ int main(int argc, char *argv[]) {
             }
         } else if (strcmp(input, "REGISTER") == 0) {
             int result = Register(&users, filename, &usernameSet);
-            if (result == 0) printf("Silahkan menggunakan username lain.\n");
+            if (result == 0) printMerah("\n[!] Silahkan menggunakan username lain.\n");
         } else if (strcmp(input, "HELP") == 0) {
-            tampilkan_help(user_login);
+            started_help();
         } else if (strcmp(input, "LUPA_PASSWORD") == 0) {
             lupa_password(&users, filename);
         } else if (strcmp(input, "EXIT") == 0) {
@@ -109,7 +110,8 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(input, "SAVE") == 0) {
             SAVE(&users, &denah_rs);
         } else {
-            printf("Perintah tidak dikenali.\n");
+            printMerah("\n[!] Perintah tidak dikenali. Ketik ");
+            printCyanBold("HELP"); printMerah(" untuk melihat command list!\n");
         }
     }
 

@@ -17,12 +17,12 @@ User* login(UserList *list, const char *username, const char *password){
             if (strcmp(list->data[i].password, password) == 0){
                 return &list->data[i];
             } else{
-                printf("\nPassword salah untuk pengguna yang bernama %s!\n", username);
+                printMerah("\n[!] Passowrd salah untuk pengguna yang bernama "); printKuningBold(username); printf("\n");
                 return NULL;
             }
         }
     }
-    printf("\nTidak ada Manager, Dokter, ataupun Pasien yang bernama %s!\n", username);
+    printMerah("\n[!] Tidak ada Manager, Dokter, ataupun Pasien yang bernama "); printKuningBold(username); printMerah("!\n");
     return NULL;
 }
 
@@ -50,10 +50,14 @@ User* login_ui(UserList *list){
         }
 
         attempts++;
-        printf("Percobaan %d/%d gagal.\n", attempts, MAX_ATTEMPTS);
+        printMerah("[!] Percobaan ");
+        printf("%d/%d", attempts, MAX_ATTEMPTS);
+        printMerah(" Gagal.\n");
     }
 
-    printf("\nAkses ditolak setelah %d percobaan.\n", MAX_ATTEMPTS);
+    printMerah("\n[!] Akses ditolak setelah ");
+    printf("%d", MAX_ATTEMPTS);
+    printMerah(" percobaan.\n");
     return NULL;
 }
 
@@ -61,25 +65,27 @@ int Register(UserList *list, const char *filename, Set *usernameSet){
     char username[MAX_FIELD_LENGTH];
     char password[MAX_FIELD_LENGTH];
 
-    printf("\n=== REGISTER PASIEN ===\n");
+    printf("\n");
+    printKuningBold("█████████████████████████▓▒░\n");
+    printKuningBold("REGISTER PAGE\n\n");
 
-    printf("Username: ");
+    printCyanBold("Username: ");
     if (!fgets(username, sizeof(username), stdin)) return -1;
     username[strcspn(username, "\n")] = '\0';
 
     if (!isValid_Usn(username)){
-        printf("Invalid Username!\n");
-        printf("Error: Username hanya boleh berisi huruf!\n");
+        printMerah("[!] Invalid Username!\n");
+        printMerah("Error: Username hanya boleh berisi huruf!\n");
         return -1;
     }
 
     if (isInSet(usernameSet, username)) {
-        printf("Username already exist!\n");
-        printf("Error: Username %s sudah terdaftar\n", username);
+        printMerah("[!] Username already exist!\n");
+        printMerah("Error: Username "); printKuningBold(username); printMerah(" sudah terdaftar\n");
         return 0;
     }
 
-    printf("Password: ");
+    printCyanBold("Password: ");
     if (!fgets(password, sizeof(password), stdin)) return -1;
     password[strcspn(password, "\n")] = '\0';
 
@@ -93,7 +99,9 @@ int Register(UserList *list, const char *filename, Set *usernameSet){
 
     list->data[list->size++] = new_user;
 
-    printf("\nPasien %s berhasil terdaftar!\n", username);
+    printBold("\n☑️  Pasien ");
+    printKuningBold(username);
+    printBold(" berhasil terdaftar!\n");
     return 1;
 }
 
@@ -103,9 +111,11 @@ void lupa_password(UserList *list, const char *filename){
     char kodeunik_benar[MAX_FIELD_LENGTH];
     char password_baru[MAX_FIELD_LENGTH];
 
-    printf("\n=== LUPA PASSWORD ===\n");
+    printf("\n");
+    printKuningBold("█████████████████████████▓▒░\n");
+    printKuningBold("LUPA PASSWORD PAGE\n\n");
 
-    printf("Username: ");
+    printCyanBold("Username: ");
     if (!fgets(username, sizeof(username), stdin)) return;
     username[strcspn(username, "\n")] = '\0';
 
@@ -118,62 +128,60 @@ void lupa_password(UserList *list, const char *filename){
     }
 
     if (!user){
-        printf("Username tidak terdaftar\n");
+        printMerah("[!] Username tidak terdaftar\n");
         return;
     }
 
     rle(user->username, kodeunik_benar);
 
-    printf("Kode Unik: ");
+    printCyanBold("Kode Unik: ");
     if (!fgets(kodeunik_input, sizeof(kodeunik_input), stdin)) return;
     kodeunik_input[strcspn(kodeunik_input, "\n")] = '\0';
 
     if (strcmp(kodeunik_input, kodeunik_benar) != 0){
-        printf("Kode unik salah!\n");
+        printMerah("[!] Kode unik salah!\n");
         return;
     }
 
     if (strcmp(user->role, "Manager") == 0){
-        printf("Halo Manager %s, silakan daftar ulang password anda!\n", user->username);
+        printBold("Halo "); printKuningBold(" Manager "); printKuningBold(user->username); printBold(" , silakan daftar ulang password Anda!\n");
     }
     else if (strcmp(user->role, "Dokter") == 0){
-        printf("Halo Dokter %s, silakan daftar ulang password anda!\n", user->username);
+        printBold("Halo "); printKuningBold(" Dokter "); printKuningBold(user->username); printBold(" , silakan daftar ulang password Anda!\n");
     }
     else if (strcmp(user->role, "Pasien") == 0){
-        printf("Halo %s, silakan daftar ulang password anda!\n", user->username);
+        printBold("Halo "); printKuningBold(" Pasien "); printKuningBold(user->username); printBold(" , silakan daftar ulang password Anda!\n");
     }
 
-    printf("Password Baru: ");
+    printBold("Password Baru: ");
     if (!fgets(password_baru, sizeof(password_baru), stdin)) return;
     password_baru[strcspn(password_baru, "\n")] = '\0';
 
     strcpy(user->password, password_baru);
 
-    printf("Password berhasil diperbarui!\n");
+    printBold("☑️  Password berhasil diperbarui!\n");
 }
 
 int tambah_dokter(UserList *list, const char *filename, Set *usernameSet){
     char username[MAX_FIELD_LENGTH];
     char password[MAX_FIELD_LENGTH];
-    
-    printf("\n=== TAMBAH DOKTER BARU ===\n");
 
-    printf("Username: ");
+    printCyanBold("Username: ");
     if (!fgets(username, sizeof(username), stdin)) return -1;
     username[strcspn(username, "\n")] = '\0';
 
     if (!isValid_Usn(username)){
-        printf("Invalid Username!\n");
-        printf("Error: Username hanya boleh berisi huruf!\n");
+        printMerah("[!] Invalid Username!\n");
+        printMerah("Error: Username hanya boleh berisi huruf!\n");
         return -1;
     }
 
     if (isInSet(usernameSet, username)) {
-        printf("Sudah ada Dokter bernama %s!\n", username);
+        printBold("Sudah ada Dokter bernama "); printKuningBold(username); printKuningBold(" !\n");
         return 0;
     }
 
-    printf("Password: ");
+    printCyanBold("Password: ");
     if (!fgets(password, sizeof(password), stdin)) return -1;
     password[strcspn(password, "\n")] = '\0';
 
@@ -187,17 +195,15 @@ int tambah_dokter(UserList *list, const char *filename, Set *usernameSet){
 
     list->data[list->size++] = new_user;
 
-    printf("\nDokter %s berhasil ditambahkan!\n", username);
+    printKuningBold("\nDokter "); printKuningBold(username); printBold(" berhasil ditambahkan!\n");
     return 1;
 }
 
 void assign_dokter(UserList *user_list, Denah *denah){
     char username[MAX_FIELD_LENGTH];
     char ruangan_id[10];
-    
-    printf("\n=== ASSIGN DOKTER KE RUANGAN ===\n");
 
-    printf("Username: ");
+    printCyanBold("Username: ");
     if (!fgets(username, sizeof(username), stdin)) return;
     username[strcspn(username, "\n")] = '\0';
     trim(username);  // Hapus spasi depan belakang
@@ -211,11 +217,11 @@ void assign_dokter(UserList *user_list, Denah *denah){
     }
 
     if (!dokter){
-        printf("Dokter dengan username %s tidak ditemukan!\n", username);
+        printMerah("[!] Dokter dengan username "); printKuningBold(username); printMerah(" tidak ditemukan!\n");
         return;
     }
 
-    printf("Ruangan: ");
+    printCyanBold("Ruangan: ");
     if (!fgets(ruangan_id, sizeof(ruangan_id), stdin)) return;
     ruangan_id[strcspn(ruangan_id, "\n")] = '\0';
     trim(ruangan_id);  // Hapus spasi depan belakang
@@ -238,17 +244,19 @@ void assign_dokter(UserList *user_list, Denah *denah){
     }
 
     if (!ruangan){
-        printf("Ruangan %s tidak ditemukan!\n", ruangan_id);
+        printMerah("[!] Ruangan "); printKuningBold(ruangan_id); printMerah(" tidak ditemukan!\n");
         return;
     }
 
     if (current_ruangan_dokter){
-        printf("Dokter %s sudah diassign ke ruangan %s!\n", dokter->username, current_ruangan_dokter->id);
+        printMerah("[!] "); printKuningBold("Dokter "); printKuningBold(dokter->username); printMerah(" sudah assigned ke ruangan ");
+        printKuningBold(current_ruangan_dokter->id); printMerah("!\n");
         return;
     }
 
     if (ruangan->dokter.id != 0){
-        printf("Ruangan %s sudah ditempati oleh Dokter %s!\n", ruangan->id, ruangan->dokter.nama);
+        printMerah("[!] Ruangan "); printKuningBold(ruangan->id); printMerah(" sudah ditempati oleh ");
+        printKuningBold("Dokter "); printKuningBold(ruangan->dokter.nama);
         return;
     }
 
@@ -256,48 +264,14 @@ void assign_dokter(UserList *user_list, Denah *denah){
     snprintf(ruangan->dokter.nama, sizeof(ruangan->dokter.nama), "Dr. %.95s", dokter->username);
     ruangan->is_terisi = true;
 
-    printf("\nDokter %s berhasil diassign ke ruangan %s!\n", dokter->username, ruangan->id);
-}
-
-void tampilkan_help(User *user_login) {
-    printf("\n=========== HELP ===========\n\n");
-
-    if (user_login == NULL) {
-        printf("Kamu belum login sebagai role apapun. Silahkan login terlebih dahulu.\n\n");
-        printf("LOGIN: Masuk ke dalam akun yang sudah terdaftar\n");
-        printf("REGISTER: Membuat akun baru\n");
-    } else if (strcmp(user_login->role, "Manager") == 0) {
-        printf("Halo Manager %s. Kenapa kamu memanggil command HELP? Kan kamu manager, tapi yasudahlah kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", user_login->username);
-        printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
-        printf("TAMBAH_DOKTER: Mendaftarkan dokter baru ke sistem\n");
-        printf("ASSIGN_DOKTER: Menempatkan dokter ke dalam ruangan\n");
-        printf("LIHAT_ANTRIAN: Melihat seluruh antrian pasien di semua ruangan\n");
-        printf("LIHAT_DENAH: Menampilkan denah rumah sakit\n");
-        printf("LIHAT_RUANGAN <ID>: Menampilkan detail ruangan tertentu\n");
-    } else if (strcmp(user_login->role, "Dokter") == 0) {
-        printf("Halo Dokter %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", user_login->username);
-        printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
-        printf("DIAGNOSIS: Melakukan diagnosis penyakit pasien berdasarkan kondisi tubuh pasien\n");
-        printf("LIHAT_DENAH: Menampilkan denah rumah sakit\n");
-        printf("LIHAT_RUANGAN <ID>: Menampilkan detail ruangan tempat kamu bertugas\n");
-    } else if (strcmp(user_login->role, "Pasien") == 0) {
-        printf("Selamat datang, %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", user_login->username);
-        printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
-        printf("DAFTAR_CHECKUP: Mendaftarkan diri untuk pemeriksaan dokter\n");
-        printf("LIHAT_DENAH: Menampilkan denah rumah sakit\n");
-        printf("LIHAT_RUANGAN <ID>: Melihat ruangan tempat kamu terdaftar\n");
-    }
-
-    printf("\nFootnote:\n");
-    printf("Untuk menggunakan aplikasi, silahkan masukkan nama fungsi yang terdaftar\n");
-    printf("Jangan lupa untuk memasukkan input yang valid\n");
+    printKuningBold("\n☑️  Dokter "); printKuningBold(dokter->username); printBold(" berhasil assigned ke ruangan "); printKuningBold(ruangan->id); printBold(".\n");
 }
 
 void Exit(UserList *list, const char *filename, Denah *denah,const char *configname){
     char ans;
     while(1)
     {
-        printf("Apakah Anda mau melakukan penyimpanan file yang sudah diubah? (y/n) ");
+        printBold("Apakah Anda mau melakukan penyimpanan file yang sudah diubah? (y/n) ");
         ans=fgetc(stdin);
         while ((getchar()) != '\n');
         ans = tolower(ans);
@@ -305,17 +279,56 @@ void Exit(UserList *list, const char *filename, Denah *denah,const char *confign
         {
             save_users(list, filename);
             save_config(configname, denah);
-            printf("Data berhasil disimpan. Keluar program.\n");
+            printBold("☑️  Data berhasil disimpan. Keluar program.\n");
             exit(0);
         }
         else if(ans == 'n')
         {
-            printf("Keluar program tanpa menyimpan data.\n");
+            printBold("☑️  Keluar program tanpa menyimpan data.\n");
             exit(0);
         }
         else
         {
-            printf("Input tidak valid. Silakan masukkan 'y' atau 'n'.\n");
+            printMerah("[!] Input tidak valid. Silakan masukkan "); printCyanBold("y"); printMerah(" atau "); printCyanBold("n"); printMerah(".\n");
         }
     }
+}
+
+void started_help() {
+    printBold("\n📘 GUIDE BOOK\n");
+    printBold("\nSelamat datang di Sistem Manajemen Rumah Sakit, HEALTCORE-N!\n");
+    printBold("Berikut ini adalah perintah-perintah yang dapat Anda gunakan:\n\n");
+
+    printCyanBold("  #️⃣  LOGIN\n");
+    printBold("       → Gunakan perintah ini untuk masuk ke akun Anda.\n");
+    printBold("         Anda harus memasukkan username dan password yang valid.\n");
+    printBold("         Setelah login, Anda akan diarahkan ke fitur sesuai peran Anda (Manager, Dokter, atau Pasien).\n\n");
+
+    printCyanBold("  #️⃣  REGISTER\n");
+    printBold("       → Digunakan untuk mendaftarkan akun baru sebagai pasien.\n");
+    printBold("         Anda akan diminta mengisi username dan password.\n");
+    printBold("         Pastikan username hanya terdiri dari huruf dan belum digunakan oleh pengguna lain.\n\n");
+
+    printCyanBold("  #️⃣  LUPA_PASSWORD\n");
+    printBold("       → Jika Anda lupa password, gunakan perintah ini untuk melakukan reset.\n");
+    printBold("         Sistem akan meminta verifikasi data agar dapat mengganti password Anda.\n\n");
+
+    printCyanBold("  #️⃣  HELP\n");
+    printBold("       → Menampilkan daftar perintah dan penjelasan penggunaannya.\n");
+    printBold("         Jika Anda merasa bingung, ketik HELP kapan saja untuk mendapatkan panduan.\n\n");
+
+    printCyanBold("  #️⃣  SAVE\n");
+    printBold("       → Menyimpan seluruh progress dan perubahan data selama penggunaan aplikasi.\n");
+    printBold("         Sangat disarankan untuk melakukan SAVE secara berkala agar data tidak hilang.\n\n");
+
+    printCyanBold("  #️⃣  EXIT\n");
+    printBold("       → Keluar dari aplikasi dengan aman.\n");
+    printBold("         Pastikan Anda telah menyimpan (SAVE) sebelum keluar agar data tidak hilang.\n\n");
+
+    printBold("📌 Tips tambahan:\n");
+    printBold(" - Gunakan huruf kapital untuk nama perintah, misalnya: LOGIN, REGISTER\n");
+    printBold(" - Ketik perintah dengan tepat agar tidak terjadi kesalahan\n");
+    printBold(" - Setelah login, perintah yang tersedia akan menyesuaikan dengan role Anda\n");
+
+    printBold("\nSelamat menggunakan sistem rumah sakit kami 😉\n");
 }
