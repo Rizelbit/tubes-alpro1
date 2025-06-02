@@ -10,6 +10,7 @@
 typedef struct ObatNode {
     int obat_id;
     char nama_obat[MAX_NAMA];
+    int urutan_minum;
     struct ObatNode *next;
 } ObatNode;
 
@@ -51,6 +52,7 @@ MapPenyakitEntry* find_penyakit_by_id(MapPenyakit *map, int penyakit_id);
 
 // Tambah obat ke penyakit
 void add_obat_ke_penyakit(MapPenyakitEntry *penyakit, int obat_id, const char *nama_obat);
+void add_obat_ke_penyakit_terurut(MapPenyakitEntry *penyakit, int obat_id, const char *nama_obat, int urutan_minum);
 
 // Bebaskan memori map penyakit dan obatnya
 void free_map_penyakit(MapPenyakit *map);

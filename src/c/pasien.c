@@ -146,108 +146,118 @@ void fitur_minum_obat(User *pasien_login, DiagnosaList *diag_list, MapPenyakit *
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
 
     if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
-        printMerah("\n[!] Anda belum memiliki diagnosis penyakit atau resep obat.\n");
+        printMerah("\n[!] Anda belum memiliki diagnosis penyakit.\n");
         return;
     }
 
     if (dp->jumlah_resep == 0) {
-        printMerah("\n[!] Anda belum memiliki resep obat dari dokter.\n");
-        printBold("Silakan minta dokter untuk perintah "); printKuningBold("NGOBATIN"); printf(".\n");
+        printMerah("\n[!] Dokter belum memberikan resep.\n");
         return;
     }
 
+    if (dp->jumlah_diminu == dp->jumlah_resep) {
+        printMerah("\n[!] Kamu sudah menghabiskan semua obat!\n");
+        return;
+    }
+
+    // Tampilkan daftar obat yang belum diminum
     printBold("\n💊  KARTU DAFTAR OBAT\n");
     printBold("───────────────────────────────────────\n");
-    printBold("👤 Pasien     : "); printKuningBold(pasien_login->username); printf("\n");
-    printBold("🦠 Diagnosis  : "); printKuningBold(dp->penyakit_terdiagnosis); printf("\n");
+    printf("👤 Pasien     : "); printKuningBold(pasien_login->username); printf("\n");
+    printf("🦠 Diagnosis  : "); printKuningBold(dp->penyakit_terdiagnosis); printf("\n");
 
-    int daftar_idx[dp->jumlah_resep];
-    int count = 0;
-
+    int idx = 1;
     for (int i = 0; i < dp->jumlah_resep; i++) {
-        bool sudah_diminum = false;
-
+        bool sudah = false;
         for (int j = 0; j < dp->jumlah_diminu; j++) {
-            if (strcasecmp(dp->resep_obat[i], dp->obat_diminu[j]) == 0) {
-                sudah_diminum = true;
+            if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
+                sudah = true;
                 break;
             }
         }
+        if (!sudah) {
+            printf("  %d. ", idx++);
+            printKuningBold(dp->resep_obat[i]); printf("\n");
+        }
+    }
+    printBold("───────────────────────────────────────\n");
 
-        if (!sudah_diminum) {
-            printf("  %d. ", count + 1);
-            printKuningBold(dp->resep_obat[i]);
-            printf("\n");
-            daftar_idx[count++] = i;
+    printCyanBold("Pilih obat untuk diminum: ");
+    char input[8]; fgets(input, sizeof(input), stdin);
+    int pilihan = atoi(input);
+
+    // Validasi input
+    if (pilihan < 1 || pilihan >= idx) {
+        printMerah("\n[!] Pilihan tidak valid.\n");
+        return;
+    }
+
+    // Ambil nama obat yang valid dari resep
+    int counter = 0;
+    char nama_obat[MAX_FIELD_LENGTH];
+    bool ditemukan = false;
+    for (int i = 0; i < dp->jumlah_resep; i++) {
+        bool sudah = false;
+        for (int j = 0; j < dp->jumlah_diminu; j++) {
+            if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
+                sudah = true;
+                break;
+            }
+        }
+        if (!sudah) {
+            counter++;
+            if (counter == pilihan) {
+                strcpy(nama_obat, dp->resep_obat[i]);
+                ditemukan = true;
+                break;
+            }
         }
     }
 
-    printBold("───────────────────────────────────────\n");
-
-    if (count == 0) {
-        printBold("\nSemua obat sudah diminum.\n");
-        printBold("Gunakan perintah "); printKuningBold("PULANGDOK"); printBold(" untuk memeriksa status kesembuhan.\n");
+    if (!ditemukan) {
+        printMerah("\n[!] Obat tidak ditemukan.\n");
         return;
     }
 
-    printCyanBold("\nPilih obat untuk diminum: ");
-    char input[10];
-    fgets(input, sizeof(input), stdin);
-    strip_newline(input);
-    trim(input);
-
-    int pilihan = atoi(input);
-    if (pilihan < 1 || pilihan > count) {
-        printMerah("\n[!] Pilihan nomor tidak tersedia!\n");
-        return;
-    }
-
-    int index_asli = daftar_idx[pilihan - 1];
-    strncpy(dp->obat_diminu[dp->jumlah_diminu], dp->resep_obat[index_asli], MAX_FIELD_LENGTH - 1);
-    dp->obat_diminu[dp->jumlah_diminu][MAX_FIELD_LENGTH - 1] = '\0';
+    // Tambahkan ke list obat yang diminum
+    strcpy(dp->obat_diminu[dp->jumlah_diminu], nama_obat);
     dp->jumlah_diminu++;
 
-    printBold("\nGLEKGLEKGLEK... Obat berhasil diminum 🤤\n");
+    printBold("\nGLEKGLEKGLEK... ");
+    printBold(" obat berhasil diminum 🤤\n");
 
+    // Tampilkan status
     printBold("\n📋 STATUS OBAT PASIEN\n");
     printBold("───────────────────────────────────────\n");
 
-    int jumlah_belum = 0;
     printBold("Obat yang belum diminum:\n");
+    int count_belum = 0;
     for (int i = 0; i < dp->jumlah_resep; i++) {
-        bool sudah_diminum = false;
+        bool sudah = false;
         for (int j = 0; j < dp->jumlah_diminu; j++) {
-            if (strcasecmp(dp->resep_obat[i], dp->obat_diminu[j]) == 0) {
-                sudah_diminum = true;
+            if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
+                sudah = true;
                 break;
             }
         }
-
-        if (!sudah_diminum) {
-            printf("  %d. ", ++jumlah_belum);
-            printKuningBold(dp->resep_obat[i]);
-            printf("\n");
+        if (!sudah) {
+            printf("  %d. ", ++count_belum);
+            printKuningBold(dp->resep_obat[i]); printf("\n");
         }
     }
+    if (count_belum == 0) printBold("- Tidak ada, semua obat sudah diminum.\n");
 
-    printBold("───────────────────────────────────────\n");
-    if (jumlah_belum == 0) {
-        printBold("- Tidak ada, semua obat sudah diminum.\n");
-    }
+    printf("───────────────────────────────────────\n");
 
-    printBold("\nObat yang sudah diminum (");
+    printBold("Obat yang sudah diminum (");
     printf("%d/%d", dp->jumlah_diminu, dp->jumlah_resep);
     printBold("):\n");
 
-    if (dp->jumlah_diminu == 0) {
-        printBold("- Belum ada obat yang diminum.\n");
-    } else {
-        for (int i = 0; i < dp->jumlah_diminu; i++) {
-            printf("  - ");
-            printKuningBold(dp->obat_diminu[i]);
-            printf("\n");
-        }
+    for (int i = 0; i < dp->jumlah_diminu; i++) {
+        printf("  - "); printKuningBold(dp->obat_diminu[i]); printf("\n");
     }
+
+    printBold("───────────────────────────────────────\n");
 }
 
 void fitur_minum_penawar(User *pasien_login, DiagnosaList *diag_list) {

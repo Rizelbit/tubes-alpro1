@@ -211,128 +211,99 @@ void load_data_pengobatan(const char *penyakit_csv, const char *obat_csv, const 
     free_obat_map(&obat_map);
 }
 
-static int validasi_urutan_obat(DiagnosaPasien *dp) {
-    if (dp->jumlah_diminu != dp->jumlah_resep) {
-        return 0;
-    }
+bool validasi_urutan_obat(DiagnosaPasien *dp) {
+    if (dp->jumlah_diminu != dp->jumlah_resep) return false;
 
     for (int i = 0; i < dp->jumlah_resep; i++) {
-        if (!check_case(dp->resep_obat[i], dp->obat_diminu[i])) {
-            return 0;
+        if (strcasecmp(dp->obat_diminu[i], dp->resep_obat[i]) != 0) {
+            return false;
         }
     }
-    return 1;
+    return true;
 }
 
 void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user_list, Denah *denah_param) {
     printBold("\nSedang dilakukan pengecekan oleh dokter...\n\n");
 
     DiagnosaPasien *dp = findDiagnosaByUserId(diag_list, pasien_login->id);
-
-    if (!dp) {
-        printMerah("[!] Riwayat diagnosis tidak ditemukan.\n");
-        return;
-    }
-
-    if (strlen(dp->penyakit_terdiagnosis) == 0) {
-        printMerah("[!] Kamu belum menerima diagnosis dari dokter. Harap tunggu pemeriksaan!\n");
+    if (!dp || strlen(dp->penyakit_terdiagnosis) == 0) {
+        printMerah("[!] Kamu belum memiliki diagnosis atau belum didiagnosis sama sekali.\n");
         return;
     }
 
     if (dp->jumlah_resep == 0) {
-        printMerah("[!] Dokter belum memberikan resep obat.\n");
+        printMerah("\n[!] Dokter belum memberikan resep obat.\n");
         return;
     }
 
     if (dp->jumlah_diminu == 0) {
-        printMerah("[!] Kamu belum meminum obat apa pun. Minumlah dulu sesuai resep dokter!\n");
+        printMerah("\n[!] Kamu belum meminum obat apa pun. Minumlah dulu sesuai resep dokter!\n");
         return;
     }
 
-    // Jika belum semua obat diminum
     if (dp->jumlah_diminu < dp->jumlah_resep) {
-        printMerah("[!] Masih ada obat yang belum kamu habiskan.\n");
+        printMerah("\n[!] Masih ada obat yang belum kamu habiskan.\n");
 
         printBold("\n📋 STATUS OBAT PASIEN\n");
-
-        // Belum diminum
         printBold("Obat yang belum diminum:\n");
         int count_belum = 0;
         for (int i = 0; i < dp->jumlah_resep; i++) {
-            bool sudah_diminum = false;
+            bool found = false;
             for (int j = 0; j < dp->jumlah_diminu; j++) {
                 if (check_case(dp->resep_obat[i], dp->obat_diminu[j])) {
-                    sudah_diminum = true;
+                    found = true;
                     break;
                 }
             }
-            if (!sudah_diminum) {
+            if (!found) {
                 printf("  %d. ", ++count_belum);
-                printKuningBold(dp->resep_obat[i]); printf("\n");
+                printKuningBold(dp->resep_obat[i]);
+                printf("\n");
             }
         }
+        if (count_belum == 0) printBold("- Tidak ada, semua obat sudah diminum.\n");
 
-        if (count_belum == 0) {
-            printBold("- Tidak ada, semua obat sudah diminum.\n");
-        }
-
-        // Sudah diminum
         printBold("\nObat yang sudah diminum (");
-        printf("%d/%d", dp->jumlah_diminu, dp->jumlah_resep);
-        printBold("):\n");
-
-        if (dp->jumlah_diminu == 0) {
-            printBold("- Belum ada obat yang diminum.\n");
-        } else {
-            for (int i = 0; i < dp->jumlah_diminu; i++) {
-                printf("  - "); printKuningBold(dp->obat_diminu[i]); printf("\n");
-            }
+        printf("%d/%d):\n", dp->jumlah_diminu, dp->jumlah_resep);
+        for (int i = 0; i < dp->jumlah_diminu; i++) {
+            printf("  - "); printKuningBold(dp->obat_diminu[i]); printf("\n");
         }
-
         return;
     }
 
-    // Urutan tidak sesuai
+    // Urutan ga sesuai
     if (!validasi_urutan_obat(dp)) {
         printMerah("[!] Urutan konsumsi obat tidak sesuai dengan resep dokter!\n");
 
         printBold("\nUrutan yang seharusnya:\n");
-        for (int i = 0; i < dp->jumlah_resep; i++) {
-            if (i > 0) printf(" -> ");
-            printKuningBold(dp->resep_obat[i]);
+        for (int p = 0; p < dp->jumlah_resep; p++) {
+            printf("%d. ", p + 1);
+            printKuningBold(dp->resep_obat[p]);
+            printf("\n");
         }
 
-        printBold("\n\nUrutan yang kamu minum:\n");
-        for (int i = 0; i < dp->jumlah_diminu; i++) {
-            if (i > 0) printf(" -> ");
-            printKuningBold(dp->obat_diminu[i]);
+        printBold("\nUrutan yang kamu minum:\n");
+        for (int p = 0; p < dp->jumlah_diminu; p++) {
+            printf("%d. ", p + 1);
+            printKuningBold(dp->obat_diminu[p]);
+            printf("\n");
         }
 
         printBold("\n\nSilakan minta bantuan dokter untuk penawar agar bisa memulai ulang urutan peminuman obat.\n");
         return;
     }
 
-    // Semua valid, pasien sembuh
     printBold("🎉 Selamat! Kamu telah dinyatakan "); printKuningBold("sembuh total"); printBold(" oleh dokter!\n");
     printBold("Silakan pulang dan jaga kesehatan selalu 🙏\n");
 
-    // Update riwayat
     strcpy(pasien_login->riwayat_penyakit, dp->penyakit_terdiagnosis);
-    dp->penyakit_terdiagnosis[0] = '\0';
-    dp->jumlah_resep = 0;
-    dp->jumlah_diminu = 0;
-    for (int i = 0; i < MAX_OBAT_PER_PASIEN; i++) {
-        dp->resep_obat[i][0] = '\0';
-        dp->obat_diminu[i][0] = '\0';
-    }
 
-    // dequeue dari ruangan/antrian
     Ruangan *ruangan_pasien = NULL;
     for (int i = 0; i < denah_param->baris && !ruangan_pasien; i++) {
         for (int j = 0; j < denah_param->kolom && !ruangan_pasien; j++) {
             Ruangan *r = &denah_param->matrix[i][j];
 
-            // Cari di ruangan
+            // Dalam ruangan
             for (int k = 0; k < r->jumlah_pasien; k++) {
                 if (r->pasien[k].pasien.id == pasien_login->id) {
                     for (int l = k; l < r->jumlah_pasien - 1; l++) {
@@ -345,7 +316,7 @@ void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user
                 }
             }
 
-            // Cari di antrian
+            // Dalam antrian
             if (!ruangan_pasien) {
                 PasienNode *curr = r->antrian.head, *prev = NULL;
                 while (curr) {
@@ -368,14 +339,22 @@ void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user
             }
         }
     }
+
     if (ruangan_pasien) {
         User *dokter = get_user_by_id(user_list, ruangan_pasien->dokter.id);
-        if (dokter) {
-            dokter->aura++;
-        }
+        if (dokter) dokter->aura++;
     }
 
-    // enter pasien antrian ke ruangan
+    // Reset diagnosa pasien
+    dp->penyakit_terdiagnosis[0] = '\0';
+    dp->jumlah_resep = 0;
+    dp->jumlah_diminu = 0;
+    for (int i = 0; i < MAX_OBAT_PER_PASIEN; i++) {
+        dp->resep_obat[i][0] = '\0';
+        dp->obat_diminu[i][0] = '\0';
+    }
+
+    // Masukkan pasien berikutnya dari antrian kl ada
     if (ruangan_pasien && !isEmptyLL(&ruangan_pasien->antrian) && ruangan_pasien->jumlah_pasien < ruangan_pasien->kapasitas) {
         PasienNode next;
         dequeue(&ruangan_pasien->antrian, &next);
@@ -385,7 +364,6 @@ void fitur_pulangdok(User *pasien_login, DiagnosaList *diag_list, UserList *user
         printBold(" kini memasuki ruangan "); printKuningBold(ruangan_pasien->id); printBold(".\n");
     }
 }
-
 
 MapPenyakitEntry* cari_penyakit_berdasar_nama(MapPenyakit *map, const char *nama_penyakit) {
     MapPenyakitEntry *curr = map->head;
