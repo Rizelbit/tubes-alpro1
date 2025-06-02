@@ -36,9 +36,8 @@ void ParseLine(char *line, User *user){
                 case 11: user->berat_badan = atof(temp); break;
                 case 12: user->tinggi_badan = atoi(temp); break;
                 case 13: user->kadar_kolesterol= atoi(temp); break;
-                case 14: user->kadar_kolesterol_ldl = atoi(temp); break;
-                case 15: user->trombosit = atoi(temp); break;
-                case 16: user->aura = atoi(temp); break;
+                case 14: user->trombosit = atoi(temp); break;
+                case 15: user->aura = atoi(temp); break;
             }
 
             start = ptr + 1;
@@ -75,12 +74,12 @@ void save_users(UserList *list, const char *filename){
         return;
     }
 
-    fprintf(file, "id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;tekanan_darah_diastolik;detak_jantung;saturasi_oksigen;kadar_gula_darah;berat_badan;tinggi_badan;kadar_kolesterol;kadar_kolesterol_ldl;trombosit;aura\n");
+    fprintf(file, "id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;tekanan_darah_diastolik;detak_jantung;saturasi_oksigen;kadar_gula_darah;berat_badan;tinggi_badan;kadar_kolesterol;trombosit;aura\n");
 
     
     for (int i = 0;i < list->size;i++){
         User *u = &list->data[i];
-            fprintf(file, "%d;%s;%s;%s;%s;%.1f;%d;%d;%d;%.1f;%d;%.1f;%d;%d;%d;%d;%d\n",
+            fprintf(file, "%d;%s;%s;%s;%s;%.1f;%d;%d;%d;%.1f;%d;%.1f;%d;%d;%d;%d\n",
             u->id,
             u->username,
             u->password,
@@ -95,7 +94,6 @@ void save_users(UserList *list, const char *filename){
             u->berat_badan,
             u->tinggi_badan,
             u->kadar_kolesterol,
-            u->kadar_kolesterol_ldl,
             u->trombosit,
             u->aura
         );

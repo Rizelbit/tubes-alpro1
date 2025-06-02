@@ -395,26 +395,20 @@ void lihat_antrian_pasien(UserList *user_list, Denah *denah, int pasien_id) {
 
             // Cek pasien dalam antrian
             if (!isEmptyLL(&r->antrian)) {
-                QueueLL temp = r->antrian;
+                PasienNode *current = r->antrian.head;
                 int posisi = 1;
 
-                while (!isEmptyLL(&temp)) {
-                    PasienNode *node = (PasienNode *)malloc(sizeof(PasienNode));
-                    dequeue(&temp, node);
-                    User p = node->pasien;
-
-                    if (p.id == pasien_id) {
+                while (current != NULL) {
+                    if (current->pasien.id == pasien_id) {
                         printBold("\n🩺 Status Antrian Anda\n");
                         printBold("Dokter   : "); printKuningBold(r->dokter.nama); printf("\n");
                         printBold("Ruangan  : "); printKuningBold(r->id); printf("\n");
-                        printBold("Posisi   : "); printf("%d\n", posisi);
-                        free(node);
+                        printBold("Posisi   : "); printf("%d/%d\n", posisi, lengthQueueLL(&r->antrian));
                         found = 1;
                         return;
                     }
-
+                    current = current->next;
                     posisi++;
-                    free(node);
                 }
             }
         }

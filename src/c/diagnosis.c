@@ -126,8 +126,6 @@ bool cek_kondisi_pasien_terpenuhi(Penyakit *p, User *pasien) {
             nilai = pasien->tinggi_badan;
         } else if (strcmp(p->nama_kriteria[i], "kadar_kolesterol") == 0) {
             nilai = pasien->kadar_kolesterol;
-        } else if (strcmp(p->nama_kriteria[i], "kadar_kolesterol_ldl") == 0) {
-            nilai = pasien->kadar_kolesterol_ldl;
         } else if (strcmp(p->nama_kriteria[i], "trombosit") == 0) {
             nilai = pasien->trombosit;
         } else {
@@ -247,7 +245,6 @@ void fitur_diagnosis(User *dokter_login, Denah *denah, UserList *user_list, Diag
     printBold("• Berat badan             : "); printf("%.1f kg\n", user_pasien->berat_badan);
     printBold("• Tinggi badan            : "); printf("%d cm\n", user_pasien->tinggi_badan);
     printBold("• Kolesterol              : "); printf("%d mg/dL\n", user_pasien->kadar_kolesterol);
-    printBold("• LDL Kolesterol          : "); printf("%d mg/dL\n", user_pasien->kadar_kolesterol_ldl);
     printBold("• Trombosit               : "); printf("%d /μL\n", user_pasien->trombosit);
     printBold("───────────────────────────────────────\n");
     printBold("\nSilakan lanjutkan proses pengobatan dengan perintah ");

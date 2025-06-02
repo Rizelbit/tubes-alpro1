@@ -31,18 +31,152 @@ void daftar_checkup(User *pasien, Denah *denah, UserList *user_list) {
     // Input data kesehatan
     printBold("\nSilakan isi data kesehatan Anda!\n");
     printBold("\n📝 FORMULIR DAFTAR CHECK-UP\n");
-    printCyanBold("• Suhu tubuh (°C)                : "); scanf("%f", &pasien->suhu_tubuh);
-    printCyanBold("• Tekanan darah sistolik (mmHg)  : "); scanf("%d", &pasien->tekanan_darah_sistolik);
-    printCyanBold("• Tekanan darah diastolik (mmHg) : "); scanf("%d", &pasien->tekanan_darah_diastolik);
-    printCyanBold("• Detak jantung (bpm)            : "); scanf("%d", &pasien->detak_jantung);
-    printCyanBold("• Saturasi oksigen (%%)          : "); scanf("%f", &pasien->saturasi_oksigen);
-    printCyanBold("• Kadar gula darah (mg/dL)       : "); scanf("%d", &pasien->kadar_gula_darah);
-    printCyanBold("• Berat badan (kg)               : "); scanf("%f", &pasien->berat_badan);
-    printCyanBold("• Tinggi badan (cm)              : "); scanf("%d", &pasien->tinggi_badan);
-    printCyanBold("• Kolesterol total (mg/dL)       : "); scanf("%d", &pasien->kadar_kolesterol);
-    printCyanBold("• LDL Kolesterol (mg/dL)         : "); scanf("%d", &pasien->kadar_kolesterol_ldl);
-    printCyanBold("• Trombosit (/µL)                : "); scanf("%d", &pasien->trombosit);
-    while ((getchar()) != '\n'); // flush newline
+    while (1) {
+        printCyanBold("• Suhu tubuh (°C)                : "); 
+        if (scanf("%f", &pasien->suhu_tubuh) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->suhu_tubuh < 0) {
+            printMerah("[!] Suhu tubuh harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Tekanan darah sistolik (mmHg)  : ");
+        if (scanf("%d", &pasien->tekanan_darah_sistolik) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->tekanan_darah_sistolik < 0) {
+            printMerah("[!] Tekanan darah sistolik harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Tekanan darah diastolik (mmHg) : ");
+        if (scanf("%d", &pasien->tekanan_darah_diastolik) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->tekanan_darah_diastolik < 0) {
+            printMerah("[!] Tekanan darah diastolik harus berupa angka positif!\n");
+            continue;
+        }
+        if (pasien->tekanan_darah_diastolik >= pasien->tekanan_darah_sistolik) {
+            printMerah("[!] Tekanan diastolik harus lebih rendah dari sistolik!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Detak jantung (bpm)            : ");
+        if (scanf("%d", &pasien->detak_jantung) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->detak_jantung < 0) {
+            printMerah("[!] Detak jantung harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    // Validasi saturasi oksigen (0-100%)
+    while (1) {
+        printCyanBold("• Saturasi oksigen (%%)          : ");
+        if (scanf("%f", &pasien->saturasi_oksigen) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->saturasi_oksigen < 0 || pasien->saturasi_oksigen > 100) {
+            printMerah("[!] Saturasi oksigen harus antara 0-100%%!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Kadar gula darah (mg/dL)       : ");
+        if (scanf("%d", &pasien->kadar_gula_darah) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->kadar_gula_darah < 0) {
+            printMerah("[!] Kadar gula darah harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Berat badan (kg)               : ");
+        if (scanf("%f", &pasien->berat_badan) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->berat_badan < 0) {
+            printMerah("[!] Berat badan harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Tinggi badan (cm)              : ");
+        if (scanf("%d", &pasien->tinggi_badan) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->tinggi_badan < 0) {
+            printMerah("[!] Tinggi badan harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Kolesterol total (mg/dL)       : ");
+        if (scanf("%d", &pasien->kadar_kolesterol) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->kadar_kolesterol < 0) {
+            printMerah("[!] Kolesterol total harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    while (1) {
+        printCyanBold("• Trombosit (/µL)                : ");
+        if (scanf("%d", &pasien->trombosit) != 1) {
+            printMerah("[!] Input harus berupa angka!\n");
+            while ((getchar()) != '\n');
+            continue;
+        }
+        if (pasien->trombosit < 0) {
+            printMerah("[!] Trombosit harus berupa angka positif!\n");
+            continue;
+        }
+        break;
+    }
+
+    while ((getchar()) != '\n');
 
     // Cek jumlah ruangan
     int jumlah_ruangan_terisi = 0;
@@ -121,7 +255,6 @@ void daftar_checkup(User *pasien, Denah *denah, UserList *user_list) {
                     printBold("• Berat badan             : "); printf("%.1f kg\n", pasien->berat_badan);
                     printBold("• Tinggi badan            : "); printf("%d cm\n", pasien->tinggi_badan);
                     printBold("• Kolesterol              : "); printf("%d mg/dL\n", pasien->kadar_kolesterol);
-                    printBold("• LDL Kolesterol          : "); printf("%d mg/dL\n", pasien->kadar_kolesterol_ldl);
                     printBold("• Trombosit               : "); printf("%d /µL\n", pasien->trombosit);
 
                     printBold("\n📌 Posisi Antrian Anda: ");
