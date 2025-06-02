@@ -26,7 +26,8 @@ void SAVE(UserList *list,Denah *denah) {
     
     char folderName[100];
     printCyanBold("Masukkan nama folder: ");
-    scanf("%s", folderName);
+    fgets(folderName, sizeof(folderName), stdin);
+    folderName[strcspn(folderName, "\n")] = '\0';
 
     char dataFolder[] = "data";
     char fullPath[150];

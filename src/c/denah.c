@@ -333,7 +333,7 @@ void ubah_denah(Denah *denah_param, UserList *user_list, int new_baris, int new_
             if ((i >= new_baris || j >= new_kolom)) {
                 if (r->is_terisi) {
                     printMerah("[!] Tidak dapat mengubah denah. Ruangan "); printKuningBold(r->id); printMerah(" masih ditempati oleh ");
-                    printKuningBold("Dokter "); printKuningBold(r->dokter.nama); printf("\n");
+                    printKuningBold(r->dokter.nama); printf("\n");
                     printBold("Silakan pindahkan dokter terlebih dahulu.\n");
                     return;
                 }
@@ -418,13 +418,13 @@ void pindah_dokter(Denah *denah_param, UserList *user_list, const char *ruangan_
     }
 
     if (!ruangan_asal->is_terisi) {
-        printMerah("[\n!] Pemindahan gagal. Ruangan "); printKuningBold(ruangan_asal->id); printMerah(" kosong.\n");
+        printMerah("\n[!] Pemindahan gagal. Ruangan "); printKuningBold(ruangan_asal->id); printMerah(" kosong.\n");
         return;
     }
 
     if (ruangan_tujuan->is_terisi) {
         printMerah("\nPemindahan gagal. Ruangan "); printKuningBold(ruangan_tujuan->id); printMerah(" sudah ditempati oleh ");
-        printKuningBold("Dokter "); printKuningBold(ruangan_tujuan->dokter.nama); printf("\n");
+        printKuningBold(ruangan_tujuan->dokter.nama); printf("\n");
         return;
     }
 
